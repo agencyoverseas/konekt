@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
+/*
+  Famille visuelle : swiss-data (NexusAI Design Library)
+  Grille suisse stricte, densité assumée, zéro effet.
+  Blanc, noir, UN bleu fonctionnel. Ici ce bleu est la couleur du client (marque blanche) : --brand.
+  Une seule famille de caractères (Schibsted Grotesk), 4 graisses : 400, 500, 600, 700.
+*/
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand: #0b5cad;
+  --brand-ink: #ffffff; /* texte posé sur --brand, calculé selon le contraste */
+  --ink: #111111;
+  --ink-2: #4b4f56;
+  --ink-3: #6b7078;
+  --line: #e3e4e6;
+  --line-strong: #111111;
+  --paper: #ffffff;
+  --paper-2: #f5f5f4;
+  --ok: #1a7f37;
+  --warn: #9a6700;
+  --bad: #c0362c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

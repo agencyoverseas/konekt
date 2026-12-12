@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Konekt
 
-## Getting Started
+Matchmaking B2B pour événements (rencontres d'affaires, speed meetings). Produit NexusAI, en marque blanche.
+Prototype de démonstration pour la CCI de Saint-Martin : tous les écrans sont présents, les données sont fictives.
 
-First, run the development server:
+## Lancer en local
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sans aucune variable d'environnement, tout tourne en **mode démo** : les données vivent dans le navigateur (localStorage).
+« Réinitialiser la démo » sur la page d'accueil remet les données de départ.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Ce qu'il y a dedans
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Côté | Écrans |
+| --- | --- |
+| Participant (`/e/[slug]`) | accueil de l'événement (cible du QR code), connexion par lien magique, profil (cherche / propose, partage des coordonnées), questionnaire du thème, sélection à swiper avec score % et raisons, écran « C'est un match », matchs + contacts, programme (heure + table) + badge QR, bilan + sondage |
+| Admin (`/admin`) | liste des événements, création depuis un modèle, aperçu + QR, check-in en direct (scan caméra, recherche, simulation), planning auto, statistiques, participants, éditeur de questionnaire, email récap, réglages (nb et durée des RDV, tables), marque blanche, rapport PDF, affiche QR |
 
-## Learn More
+Deux événements de démo : « Rencontres d'affaires » (en cours, 48 inscrits, 35 présents) et « IA & numérique » (inscriptions ouvertes).
+Le sélecteur « Vue » en haut de l'admin bascule entre super-admin NexusAI et admin CCI.
 
-To learn more about Next.js, take a look at the following resources:
+## Comment ça marche
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Score de compatibilité** (`src/lib/matching.ts`) : 60 % complémentarité besoin/offre dans les deux sens + 40 % points communs (réponses au questionnaire, même secteur). Les raisons affichées sont les éléments qui font monter le score.
+- **Match** : like mutuel. Les profils fictifs « répondent » selon leur compatibilité avec toi.
+- **Planning** (`buildSchedule`) : matchs triés du plus compatible au moins compatible, placés dans le premier créneau où les deux sont libres et où il reste une table, dans la limite du nombre de RDV par personne. Pendant l'événement, seuls les présents sont planifiés.
+- **Marque blanche** : la couleur du client devient la variable CSS `--brand`; la couleur du texte posé dessus (noir ou blanc) est calculée pour le contraste.
+- **Design** : famille `swiss-data` de la NexusAI Design Library (grille stricte, une seule police Schibsted Grotesk, un seul bleu fonctionnel = couleur client).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Brancher les vrais services
 
-## Deploy on Vercel
+Copie `.env.example` en `.env.local` et remplis :
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Supabase** : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Le lien magique part alors pour de vrai. Le schéma cible (tables + règles RLS) est dans `supabase/migrations/0001_init.sql`.
+- **Resend** : `RESEND_API_KEY`, `EMAIL_FROM` (domaine vérifié chez Resend) et `KONEKT_ADMIN_TOKEN` (protège `/api/emails`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Ce qui reste pour la V1
+
+- Remplacer le store local (`src/lib/store.tsx`) par des appels Supabase, action par action.
+- Rôles admin via Supabase Auth + RLS (le sélecteur « Vue » disparaît).
+- Upload du logo client (bucket Storage), compteur live via Supabase Realtime.
+- Questions ouvertes analysées par IA (V2).
