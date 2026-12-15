@@ -54,7 +54,7 @@ export function Planning({ event, people, schedule }: { event: KEvent; people: P
             const ms = schedule.filter((m) => m.slot === s);
             return (
               <section key={s}>
-                <h3 className="flex items-baseline gap-3 border-b-2 border-ink pb-1">
+                <h3 className="flex items-baseline gap-3 border-b border-line pb-1">
                   <span className="text-xl font-semibold">{ms[0].time}</span>
                   <span className="text-sm text-ink-3">
                     {t("Créneau", "Slot")} {s + 1} · {ms.length} {t("tables occupées", "tables in use")}

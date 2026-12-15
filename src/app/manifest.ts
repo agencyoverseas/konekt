@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Matchmaking B2B pour événements",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    background_color: "#f4f0e6",
+    theme_color: "#0f3d2e",
     lang: "fr",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },

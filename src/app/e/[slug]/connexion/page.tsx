@@ -47,12 +47,12 @@ export default function Connexion() {
     return (
       <div>
         <p className="kicker">{t("Étape 1 sur 3", "Step 1 of 3")}</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">{t("Vérifie ta boîte mail", "Check your inbox")}</h1>
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight">{t("Vérifie ta boîte mail", "Check your inbox")}</h1>
         <p className="mt-2 text-sm text-ink-2">
           {t("Un lien de connexion a été envoyé à", "A sign-in link was sent to")} <strong>{email}</strong>. {t("Il est valable 1 heure.", "It is valid for 1 hour.")}
         </p>
         {sent === "demo" && (
-          <div className="mt-6 border border-line bg-paper-2 p-4">
+          <div className="mt-6 rounded-2xl border border-line bg-gold-soft/60 p-4">
             <p className="kicker">{t("Mode démo", "Demo mode")}</p>
             <p className="mt-1 text-sm text-ink-2">{t("Aucun email n'est envoyé en démo. Ce bouton simule le clic sur le lien reçu.", "No email is sent in demo mode. This button simulates clicking the link.")}</p>
             <Button className="mt-3 w-full" onClick={openDemoLink}>
@@ -66,7 +66,7 @@ export default function Connexion() {
   return (
     <div>
       <p className="kicker">{t("Étape 1 sur 3", "Step 1 of 3")}</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">{t("Ton email, et c'est parti", "Your email, and you're in")}</h1>
+      <h1 className="mt-2 text-2xl font-extrabold tracking-tight">{t("Ton email, et c'est parti", "Your email, and you're in")}</h1>
       <p className="mt-2 text-sm text-ink-2">{t("Pas de mot de passe : tu reçois un lien de connexion.", "No password: you get a sign-in link.")}</p>
       <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
         <Field label={t("Email professionnel", "Work email")}>

@@ -24,7 +24,7 @@ function Report() {
   useEffect(() => setOrigin(location.origin), []);
   const event = events.find((e) => e.id === id);
   const people = useMemo(() => participants.filter((p) => p.eventId === id), [participants, id]);
-  const schedule = useMemo(() => (event ? buildSchedule(event, people) : []), [event, people]);
+  const schedule = useMemo(() => (event && event.format === "one-to-one" ? buildSchedule(event, people) : []), [event, people]);
   if (!event) return <p>{t("Événement introuvable.", "Event not found.")}</p>;
   const client = clients.find((c) => c.id === event.clientId);
   const s = computeStats(event, people, schedule);
@@ -49,7 +49,7 @@ function Report() {
           <p className="mt-4 text-xl text-ink-2">{t("Scannez pour trouver vos rendez-vous d'affaires", "Scan to find your business meetings")}</p>
           <div className="mt-10 bg-white p-4">{origin && <QRCodeSVG value={`${origin}/e/${event.slug}`} size={320} level="M" />}</div>
           <p className="mt-6 text-lg">{`${origin.replace(/^https?:\/\//, "")}/e/${event.slug}`}</p>
-          <ol className="mt-10 grid w-full grid-cols-3 gap-6 border-t-2 border-ink pt-6 text-left">
+          <ol className="mt-10 grid w-full grid-cols-3 gap-6 border-t border-line pt-6 text-left">
             {[t("Scannez", "Scan"), t("Répondez", "Answer"), t("Rencontrez", "Meet")].map((x, i) => (
               <li key={x}>
                 <span className="num text-3xl font-semibold text-brand">{i + 1}</span>
@@ -65,7 +65,7 @@ function Report() {
     <BrandScope client={client}>
       {printBtn}
       <article className="mx-auto max-w-[190mm] text-sm">
-        <header className="flex items-start justify-between border-b-2 border-ink pb-4">
+        <header className="flex items-start justify-between border-b border-line pb-4">
           <div>
             <p className="kicker">{t("Bilan d'événement", "Event report")}</p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight">{event.title[lang]}</h1>
@@ -81,7 +81,7 @@ function Report() {
             [t("Inscrits", "Registered"), people.length],
             [t("Présents", "Present"), `${s.present} (${people.length ? Math.round((s.present / people.length) * 100) : 0} %)`],
             [t("Matchs mutuels", "Mutual matches"), s.pairs],
-            [t("RDV planifiés", "Meetings booked"), `${s.meetings} (${s.meetingRate} %)`],
+            event.format === "tables" ? [t("Rencontres en table", "Table encounters"), s.encounters] : [t("RDV planifiés", "Meetings booked"), `${s.meetings} (${s.meetingRate} %)`],
             [t("Personnes avec ≥ 1 match", "People with ≥ 1 match"), s.withMatch],
             [t("Satisfaction", "Satisfaction"), sv.length ? `${(sv.reduce((a, b) => a + b.rating, 0) / sv.length).toFixed(1)} / 5 (${sv.length})` : "—"],
           ].map(([k, v]) => (
@@ -99,7 +99,7 @@ function Report() {
             [t("Offres les plus proposées", "Most offered"), s.offering.slice(0, 8).map(([k, v]) => [labelOf(NEEDS, k, lang), v] as const)],
           ].map(([title, rows]) => (
             <div key={String(title)}>
-              <h2 className="kicker border-b border-ink pb-1">{title as string}</h2>
+              <h2 className="kicker border-b border-line pb-1">{title as string}</h2>
               <table className="mt-1 w-full">
                 <tbody>
                   {(rows as readonly (readonly [string, number])[]).map(([k, v]) => (

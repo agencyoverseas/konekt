@@ -1,20 +1,22 @@
 "use client";
 
-import { QRCodeSVG } from "qrcode.react";
 import { useMemo } from "react";
+import { Badge, MyTables } from "@/components/my-tables";
 import { ButtonLink, Empty } from "@/components/ui";
 import { buildSchedule } from "@/lib/matching";
 import { useEventCtx } from "@/lib/use-event";
 import { useT } from "@/lib/store";
 
 export default function Programme() {
-  const { event, me, base, participants } = useEventCtx();
+  const { event, me, base, participants, themes, lang } = useEventCtx();
   const t = useT();
   const people = useMemo(() => participants.filter((p) => p.eventId === event?.id), [participants, event]);
-  const schedule = useMemo(() => (event ? buildSchedule(event, people) : []), [event, people]);
+  const schedule = useMemo(() => (event && event.format === "one-to-one" ? buildSchedule(event, people) : []), [event, people]);
 
   if (!event) return null;
   if (!me) return <ButtonLink href={`${base}/connexion`}>{t("Se connecter", "Sign in")}</ButtonLink>;
+
+  if (event.format === "tables") return <MyTables event={event} me={me} people={people} themes={themes} lang={lang} base={base} />;
 
   const mine = schedule.filter((m) => m.a === me.id || m.b === me.id);
   const other = (id: string) => people.find((p) => p.id === id);
@@ -22,7 +24,7 @@ export default function Programme() {
   return (
     <div className="space-y-10">
       <section>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Ton programme", "Your schedule")}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{t("Ton programme", "Your schedule")}</h1>
         <p className="mt-1 text-sm text-ink-2">
           {t(
             `Créneaux de ${event.meetingMinutes} min. Le planning se met à jour avec les arrivées : un absent libère ta place.`,
@@ -38,11 +40,11 @@ export default function Programme() {
             </Empty>
           </div>
         ) : (
-          <ol className="mt-6 border-t-2 border-ink">
+          <ol className="mt-6 divide-y divide-line rounded-2xl border border-line bg-card px-4">
             {mine.map((m) => {
               const o = other(m.a === me.id ? m.b : m.a);
               return (
-                <li key={`${m.a}-${m.b}`} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-3 border-b border-line py-3">
+                <li key={`${m.a}-${m.b}`} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-3 py-3">
                   <span className="num text-lg font-semibold">{m.time}</span>
                   <span className="min-w-0">
                     <span className="block truncate font-medium">
@@ -50,7 +52,7 @@ export default function Programme() {
                     </span>
                     <span className="block truncate text-sm text-ink-3">{o?.company}</span>
                   </span>
-                  <span className="num bg-paper-2 px-2 py-1 text-sm font-semibold">
+                  <span className="num rounded-full bg-forest px-2.5 py-1 text-sm font-bold text-white">
                     {t("Table", "Table")} {m.table}
                   </span>
                 </li>
@@ -60,24 +62,7 @@ export default function Programme() {
         )}
       </section>
 
-      <section className="border border-line p-5">
-        <p className="kicker">{t("Badge d'accueil", "Check-in badge")}</p>
-        <div className="mt-3 flex items-center gap-5">
-          <div className="bg-white p-2">
-            <QRCodeSVG value={`konekt:checkin:${me.id}`} size={132} level="M" />
-          </div>
-          <div className="text-sm">
-            <p className="font-semibold">
-              {me.firstName} {me.lastName}
-            </p>
-            <p className="text-ink-2">{me.company}</p>
-            <p className="mt-2 text-ink-3">{t("Montre ce code à l'accueil en arrivant.", "Show this code at the desk when you arrive.")}</p>
-            <p className={me.checkedIn ? "mt-2 font-semibold text-ok" : "mt-2 font-semibold text-warn"}>
-              {me.checkedIn ? t(`Présent depuis ${me.checkInAt ?? ""}`, `Checked in at ${me.checkInAt ?? ""}`) : t("Pas encore pointé", "Not checked in yet")}
-            </p>
-          </div>
-        </div>
-      </section>
+      <Badge me={me} t={t} />
 
       {event.status === "closed" || event.status === "live" ? (
         <ButtonLink href={`${base}/bilan`} variant="secondary" className="w-full">

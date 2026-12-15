@@ -26,7 +26,7 @@ export default function Selection() {
   if (!me?.profileDone || !me.questionnaireDone)
     return (
       <div>
-        <h1 className="text-2xl font-semibold">{t("Termine ton inscription", "Finish signing up")}</h1>
+        <h1 className="text-2xl font-extrabold">{t("Termine ton inscription", "Finish signing up")}</h1>
         <ButtonLink href={base} className="mt-4">
           {t("Continuer", "Continue")}
         </ButtonLink>
@@ -67,7 +67,7 @@ export default function Selection() {
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("Ta sélection", "Your shortlist")}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{t("Ta sélection", "Your shortlist")}</h1>
         <span className="num text-sm text-ink-3">
           {Math.min(done + 1, list.length)}/{list.length}
         </span>
@@ -87,7 +87,7 @@ export default function Selection() {
       ) : (
         <>
           <article
-            className="relative mt-6 touch-pan-y select-none border border-ink bg-paper"
+            className="relative mt-6 touch-pan-y select-none overflow-hidden rounded-3xl border border-line bg-card shadow-[0_8px_24px_-12px_rgba(15,61,46,0.25)]"
             style={{ transform: `translateX(${dx}px) rotate(${dx / 40}deg)`, transition: dragging ? "none" : "transform 150ms" }}
             onPointerDown={onDown}
             onPointerMove={onMove}
@@ -96,15 +96,15 @@ export default function Selection() {
             aria-label={`${person.firstName} ${person.lastName}, ${person.company}`}
           >
             <div
-              className={cx("pointer-events-none absolute right-4 top-4 border-2 px-2 py-1 text-sm font-bold uppercase", dx > 40 ? "border-brand text-brand" : "hidden")}
+              className={cx("pointer-events-none absolute right-4 top-4 rounded-full border-2 px-3 py-1 text-sm font-extrabold uppercase", dx > 40 ? "border-leaf bg-mint text-forest" : "hidden")}
             >
               {t("Intéressé", "Interested")}
             </div>
-            <div className={cx("pointer-events-none absolute left-4 top-4 border-2 px-2 py-1 text-sm font-bold uppercase", dx < -40 ? "border-ink-3 text-ink-3" : "hidden")}>
+            <div className={cx("pointer-events-none absolute left-4 top-4 rounded-full border-2 px-3 py-1 text-sm font-extrabold uppercase", dx < -40 ? "border-bad/50 bg-rose text-bad" : "hidden")}>
               {t("Passer", "Skip")}
             </div>
 
-            <header className="flex items-start gap-4 border-b border-line p-5">
+            <header className="flex items-start gap-4 border-b border-line bg-paper/60 p-5">
               <Initials first={person.firstName} last={person.lastName} size="lg" />
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-semibold leading-tight">
@@ -125,7 +125,7 @@ export default function Selection() {
                 {current.reasons.length ? (
                   current.reasons.map((r) => (
                     <li key={r} className="grid grid-cols-[1rem_1fr]">
-                      <span className="text-brand">■</span>
+                      <span className="mt-1.5 h-2 w-2 rounded-full bg-gold" aria-hidden />
                       <span>{r}</span>
                     </li>
                   ))
@@ -168,23 +168,27 @@ export default function Selection() {
       )}
 
       {matchWith && (
-        <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="match-title">
-          <div className="w-full max-w-md border-t-4 border-brand bg-paper p-6">
+        <div className="fixed inset-0 z-30 flex items-end justify-center bg-forest/70 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="match-title">
+          <div className="pop w-full max-w-md rounded-3xl border-t-4 border-gold bg-card p-6">
             <p className="kicker">{t("Like mutuel", "Mutual like")}</p>
             <h2 id="match-title" className="mt-1 text-3xl font-bold tracking-tight">
               {t("C'est un match", "It's a match")}
             </h2>
             <div className="mt-5 flex items-center gap-3">
               <Initials first={me.firstName} last={me.lastName} size="lg" muted />
-              <span className="text-brand">
+              <span className="text-gold">
                 <IconHeart filled className="h-7 w-7" />
               </span>
               <Initials first={matchWith.firstName} last={matchWith.lastName} size="lg" />
             </div>
             <p className="mt-4 text-sm text-ink-2">
               {t(
-                `${matchWith.firstName} (${matchWith.company}) veut aussi te rencontrer. Votre créneau et votre table sont attribués automatiquement dans ton programme.`,
-                `${matchWith.firstName} (${matchWith.company}) wants to meet you too. Your time slot and table are assigned automatically in your schedule.`
+                event.format === "tables"
+                  ? `${matchWith.firstName} (${matchWith.company}) veut aussi te rencontrer. Ses coordonnées sont dans tes matchs ; l'algo en tient compte quand il compose les tables.`
+                  : `${matchWith.firstName} (${matchWith.company}) veut aussi te rencontrer. Votre créneau et votre table sont attribués automatiquement dans ton programme.`,
+                event.format === "tables"
+                  ? `${matchWith.firstName} (${matchWith.company}) wants to meet you too. Their contact is in your matches; the algorithm takes it into account when building tables.`
+                  : `${matchWith.firstName} (${matchWith.company}) wants to meet you too. Your time slot and table are assigned automatically in your schedule.`
               )}
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3">

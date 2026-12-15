@@ -1,40 +1,60 @@
 @import "tailwindcss";
 
 /*
-  Famille visuelle : swiss-data (NexusAI Design Library)
-  Grille suisse stricte, densité assumée, zéro effet.
-  Blanc, noir, UN bleu fonctionnel. Ici ce bleu est la couleur du client (marque blanche) : --brand.
-  Une seule famille de caractères (Schibsted Grotesk), 4 graisses : 400, 500, 600, 700.
+  Famille visuelle : vert-crème-or (NexusAI Design Library, n° 20)
+  Back-office haut de gamme : sidebar vert profond, contenu crème, or réservé à l'élément actif.
+  Clair uniquement. Police Manrope, chiffres tabulaires pour KPI et tableaux.
+  Marque blanche : la couleur du client (--brand) ne remplace que l'accent fonctionnel
+  (bouton principal, badge de score, puces actives). Le vert et l'or restent ceux de Konekt.
 */
 
 :root {
-  --brand: #0b5cad;
+  --brand: #0f3d2e;
   --brand-ink: #ffffff; /* texte posé sur --brand, calculé selon le contraste */
-  --ink: #111111;
-  --ink-2: #4b4f56;
-  --ink-3: #6b7078;
-  --line: #e3e4e6;
-  --line-strong: #111111;
-  --paper: #ffffff;
-  --paper-2: #f5f5f4;
-  --ok: #1a7f37;
-  --warn: #9a6700;
-  --bad: #c0362c;
+  --forest: #0f3d2e;
+  --forest-2: #17503d;
+  --forest-ink: #e8efe9;
+  --gold: #c8a96a;
+  --gold-soft: #efe3c6;
+  --leaf: #2e6b4f;
+  --mint: #cfe3c8;
+  --amber: #f2d7a6;
+  --rose: #f1c9bd;
+  --ink: #1b1f1c;
+  --ink-2: #434b45;
+  --ink-3: #5f675f;
+  --line: #e3dccb;
+  --paper: #f4f0e6;
+  --card: #fbf9f3;
+  --paper-2: #ece6d8;
+  --ok: #2e6b4f;
+  --warn: #8a5a12;
+  --bad: #a63a2a;
 }
 
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-forest: var(--forest);
+  --color-forest-2: var(--forest-2);
+  --color-forest-ink: var(--forest-ink);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-leaf: var(--leaf);
+  --color-mint: var(--mint);
+  --color-amber: var(--amber);
+  --color-rose: var(--rose);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
   --color-paper: var(--paper);
+  --color-card: var(--card);
   --color-paper-2: var(--paper-2);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 }
 
 html,
@@ -48,13 +68,13 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
 .kicker {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -62,6 +82,26 @@ body {
 
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Remplissage des barres et anneaux au chargement (mouvement sobre de la famille). */
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.grow-x {
+  transform-origin: left;
+  animation: grow 0.6s ease-out both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.pop {
+  animation: pop 0.25s ease-out both;
 }
 
 @media print {

@@ -1,7 +1,7 @@
 // Données de démonstration : entreprises et personnes FICTIVES, inspirées du tissu économique de Saint-Martin.
 // Toute ressemblance avec une entreprise existante serait fortuite.
-import { QUESTIONS_GENERAL, QUESTIONS_IA } from "./catalog";
-import type { Client, KEvent, Participant, Question } from "./types";
+import { THEME_TEMPLATES, questionsOf, themeForSector } from "./themes";
+import type { Client, KEvent, Participant, Question, Theme } from "./types";
 
 export function rng(seed: number) {
   let a = seed >>> 0;
@@ -72,21 +72,63 @@ const COMPANIES: Co[] = [
   ["Micro-Crédit Solidaire SXM", "finance", "2-9", "Responsable d'antenne", ["financement", "formation"], ["clients", "partenaires"]],
   ["Formations Pro Antilles", "formation", "10-49", "Directrice pédagogique", ["formation", "recrutement"], ["clients", "ia", "locaux"]],
   ["Langues & Accueil Caraïbe", "formation", "2-9", "Formatrice, gérante", ["formation"], ["clients", "partenaires", "marketing"]],
+  // Deuxième vague (redesign, 120 participants)
+  ["Baie Longue Beach Club", "tourisme", "10-49", "Directrice", ["hebergement", "clients"], ["recrutement", "marketing", "fournisseurs"]],
+  ["Îlet Pinel Ferry", "tourisme", "2-9", "Gérant", ["partenaires", "clients"], ["marketing", "assurance", "digital"]],
+  ["Loterie Farm Aventures", "tourisme", "10-49", "Fondatrice", ["partenaires", "hebergement"], ["clients", "marketing", "recrutement"]],
+  ["Friar's Bay Jet Ski", "nautisme", "2-9", "Gérant", ["partenaires"], ["clients", "assurance", "financement"]],
+  ["Caribbean Yacht Charter SXM", "nautisme", "10-49", "Directeur commercial", ["hebergement", "partenaires"], ["clients", "digital", "logistique"]],
+  ["Résidence Les Hauts de Marigot", "hotellerie", "10-49", "Directrice", ["hebergement"], ["travaux", "energie", "recrutement"]],
+  ["Grand-Case Beach Hôtel", "hotellerie", "50+", "Directeur général", ["hebergement", "clients"], ["fournisseurs", "ia", "travaux", "recrutement"]],
+  ["La Cuisine de Concordia", "hotellerie", "2-9", "Cheffe, gérante", ["clients"], ["fournisseurs", "locaux", "financement"]],
+  ["Boulangerie Sandy Ground", "hotellerie", "2-9", "Artisan, gérant", ["fournisseurs"], ["locaux", "energie", "recrutement"]],
+  ["Gîtes de Colombier", "hotellerie", "1", "Propriétaire", ["hebergement"], ["marketing", "digital", "clients"]],
+  ["Maçonnerie Saint-James", "btp", "10-49", "Gérant", ["travaux"], ["clients", "recrutement", "financement"]],
+  ["Plomberie Quartier d'Orléans", "btp", "2-9", "Artisan, gérant", ["travaux"], ["clients", "fournisseurs", "assurance"]],
+  ["Négoce Matériaux Galisbay", "btp", "50+", "Directrice commerciale", ["fournisseurs", "logistique"], ["clients", "digital", "partenaires"]],
+  ["Architectes des Îles Associés", "btp", "2-9", "Architecte associée", ["conseil", "travaux"], ["clients", "partenaires", "digital"]],
+  ["Climatisation Tropicale SXM", "btp", "10-49", "Directeur technique", ["travaux", "energie"], ["clients", "recrutement", "formation"]],
+  ["Vitrages Anticycloniques Nord", "btp", "2-9", "Fondateur", ["travaux", "fournisseurs"], ["clients", "financement", "logistique"]],
+  ["Géomètres Experts Caraïbes", "btp", "2-9", "Géomètre-expert", ["conseil"], ["clients", "partenaires"]],
+  ["Peintures & Façades Marigot", "btp", "2-9", "Gérante", ["travaux"], ["clients", "fournisseurs", "recrutement"]],
+  ["Ascenseurs Antilles Services", "btp", "10-49", "Responsable d'agence", ["travaux", "fournisseurs"], ["clients", "recrutement"]],
+  ["SXM Code Factory", "numerique", "2-9", "Fondateur", ["digital", "ia"], ["clients", "recrutement", "financement"]],
+  ["Caraïbes Drone Vision", "numerique", "1", "Télépilote, gérant", ["marketing", "digital"], ["clients", "partenaires", "assurance"]],
+  ["Island Print & Web", "numerique", "2-9", "Gérante", ["digital", "marketing"], ["clients", "fournisseurs"]],
+  ["Teleport Data Center", "numerique", "10-49", "Directeur technique", ["digital", "fournisseurs"], ["clients", "energie", "partenaires"]],
+  ["Formation Digitale Nord", "numerique", "2-9", "Formatrice, gérante", ["formation", "ia"], ["clients", "financement"]],
+  ["Épicerie Fine du Port", "commerce", "2-9", "Gérante", ["partenaires"], ["fournisseurs", "logistique", "marketing"]],
+  ["Grossiste Boissons Caraïbes", "commerce", "10-49", "Directeur commercial", ["fournisseurs", "logistique"], ["clients", "digital", "recrutement"]],
+  ["Concept Store Marigot", "commerce", "2-9", "Fondatrice", ["partenaires"], ["fournisseurs", "marketing", "digital"]],
+  ["Auto Pièces Bellevue", "commerce", "10-49", "Gérant", ["fournisseurs"], ["logistique", "marketing", "recrutement"]],
+  ["Mobilier Créole Design", "commerce", "2-9", "Gérant", ["fournisseurs"], ["clients", "logistique", "locaux"]],
+  ["Vent d'Est Éolien", "energie", "2-9", "Ingénieur, fondateur", ["energie"], ["financement", "partenaires", "clients"]],
+  ["Compost Caraïbes", "energie", "2-9", "Fondatrice", ["energie", "partenaires"], ["clients", "financement", "logistique"]],
+  ["Bornes Électriques Îles du Nord", "energie", "2-9", "Gérant", ["energie", "travaux"], ["clients", "partenaires", "financement"]],
+  ["Expertise Comptable Hope Estate", "services", "10-49", "Expert-comptable", ["conseil", "financement"], ["clients", "digital"]],
+  ["Agence Com' Soualiga", "services", "2-9", "Directrice de clientèle", ["marketing", "digital"], ["clients", "partenaires"]],
+  ["Traduction Pro Caraïbes", "services", "1", "Traductrice", ["conseil", "formation"], ["clients", "partenaires"]],
+  ["Taxi Collectif Marigot", "transport", "2-9", "Gérant", ["logistique", "partenaires"], ["clients", "assurance", "digital"]],
+  ["Kiné & Sport Baie Nettlé", "sante", "2-9", "Kinésithérapeute", ["clients"], ["locaux", "marketing", "digital"]],
+  ["Crèche Les P'tits Flamboyants", "formation", "10-49", "Directrice", ["partenaires"], ["recrutement", "locaux", "financement"]],
 ];
 
 const FIRST_F = ["Marie", "Sandrine", "Nadia", "Leïla", "Claire", "Mélissa", "Aïcha", "Stéphanie", "Camille", "Vanessa", "Shanice", "Inès", "Gwladys", "Kimberly", "Nathalie", "Sophie", "Daniella", "Annabelle", "Lucie", "Tatiana", "Émilie", "Océane", "Kelly", "Priscilla", "Jessica", "Maëva", "Audrey", "Naomi"];
 const FIRST_M = ["Kevin", "Jordan", "Thomas", "Steeve", "Ronald", "Fabrice", "Julien", "Dwayne", "Rudy", "Olivier", "Marc", "Romain", "Patrick", "Laurent", "Jeffrey", "Cédric", "Hugo", "Wesley", "Franck", "Yannick", "Ricardo", "Benoît", "Damien", "Alexandre", "Gilles", "Christopher", "Sébastien"];
-const FEMININE = /\b(Gérante|Directrice|Fondatrice|Ingénieure|Avocate|Agente|Chargée|Formatrice|Pharmacienne)\b/;
-const MASCULINE = /\b(Gérant|Directeur|Fondateur|Moniteur|Opticien|Pharmacien|Artisan|Chef|Consultant|Agent|Chirurgien-dentiste|Skipper|Co-gérant)\b/;
+const FEMININE = /\b(Gérante|Directrice|Fondatrice|Ingénieure|Avocate|Agente|Chargée|Formatrice|Pharmacienne|Cheffe|Architecte associée|Traductrice|Propriétaire)\b/;
+const MASCULINE = /\b(Gérant|Directeur|Fondateur|Moniteur|Opticien|Pharmacien|Artisan|Chef|Consultant|Agent|Chirurgien-dentiste|Skipper|Co-gérant|Ingénieur|Télépilote|Géomètre-expert)\b/;
 const LAST = ["Fleming", "Richardson", "Gumbs", "Hodge", "Arrindell", "Petit", "Lake", "Baly", "Carti", "Bryson", "Duzant", "Wathey", "Lambert", "Connor", "Romney", "Ellis", "Hughes", "Martin", "Brooks", "Daniel", "Louisy", "Peterson", "Moreau", "James", "Roy", "Hazel", "Fortuné", "Leblanc", "Halley", "Javois", "Dormoy", "Chance", "Gibbs", "Rogers", "Boirard", "Lewis", "Laborde", "Bertrand", "Hanson", "Celestine", "Vialenc", "Marlin", "Philips", "Laville", "Beauperthuy", "Hyman", "Gourdin", "Paines", "Illidge", "Guion", "Rey", "Mussington", "Tackling", "Vanterpool", "Gerard"];
+// Deuxième représentant des entreprises de 10 salariés et plus.
+const SECOND_ROLE = { f: ["Responsable commerciale", "Chargée de projets", "Responsable marketing", "Assistante de direction"], m: ["Responsable commercial", "Chargé de projets", "Responsable marketing", "Adjoint de direction"] };
 
 const slugify = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
 
 function pick<T>(r: () => number, arr: T[]): T {
   return arr[Math.floor(r() * arr.length)];
 }
 
+/** Réponses plausibles aux questions du thème choisi (et seulement celles-là). */
 function answersFor(r: () => number, qs: Question[], sector: string): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const q of qs) {
@@ -107,8 +149,22 @@ function answersFor(r: () => number, qs: Question[], sector: string): Record<str
 
 export const DEMO_CLIENTS: Client[] = [
   { id: "cci-sxm", name: "CCI de Saint-Martin", shortName: "CCI Saint-Martin", color: "#0B5CAD", logoText: "CCI" },
-  { id: "nexusai", name: "NexusAI Agency", shortName: "NexusAI", color: "#111111", logoText: "NX" },
+  { id: "nexusai", name: "NexusAI Agency", shortName: "NexusAI", color: "#0F3D2E", logoText: "NX" },
 ];
+
+// Copie CCI d'un modèle : montre la bibliothèque qui s'enrichit (le modèle NexusAI reste intact).
+const CCI_BTP: Theme = {
+  ...structuredClone(THEME_TEMPLATES.find((t) => t.id === "th-btp")!),
+  id: "th-btp-cci",
+  name: { fr: "BTP, forum CCI 2027", en: "Construction, CCI forum 2027" },
+  ownerClientId: "cci-sxm",
+  sourceId: "th-btp",
+};
+CCI_BTP.questions = CCI_BTP.questions.map((q) => ({ ...q, id: q.id.replace("btp-", "btpc-"), themeId: CCI_BTP.id }));
+
+export const DEMO_THEMES: Theme[] = [...THEME_TEMPLATES, CCI_BTP];
+
+const MAIN_THEMES = ["th-general", "th-tourisme", "th-btp", "th-numerique", "th-commerce"];
 
 export const DEMO_EVENTS: KEvent[] = [
   {
@@ -116,7 +172,12 @@ export const DEMO_EVENTS: KEvent[] = [
     slug: "rencontres-affaires-2026",
     clientId: "cci-sxm",
     title: { fr: "Rencontres d'affaires de Saint-Martin", en: "Saint-Martin Business Meetings" },
-    theme: "general",
+    themeIds: MAIN_THEMES,
+    format: "tables",
+    tableSize: 5,
+    rounds: 4,
+    roundMinutes: 20,
+    currentRound: 1,
     date: "2026-12-17",
     venue: "Marigot, salle des fêtes",
     startTime: "14:00",
@@ -125,14 +186,19 @@ export const DEMO_EVENTS: KEvent[] = [
     breakMinutes: 3,
     tables: 24,
     status: "live",
-    questions: QUESTIONS_GENERAL,
+    questions: questionsOf(MAIN_THEMES, DEMO_THEMES),
   },
   {
     id: "evt-ia",
     slug: "ia-numerique-2027",
     clientId: "cci-sxm",
     title: { fr: "IA & numérique : speed meeting", en: "AI & digital: speed meeting" },
-    theme: "ia",
+    themeIds: ["th-numerique"],
+    format: "one-to-one",
+    tableSize: 5,
+    rounds: 3,
+    roundMinutes: 20,
+    currentRound: 0,
     date: "2027-01-21",
     venue: "Hope Estate, espace entreprises",
     startTime: "17:30",
@@ -141,23 +207,62 @@ export const DEMO_EVENTS: KEvent[] = [
     breakMinutes: 2,
     tables: 18,
     status: "open",
-    questions: QUESTIONS_IA,
+    questions: questionsOf(["th-numerique"], DEMO_THEMES),
+  },
+  {
+    id: "evt-btp",
+    slug: "forum-btp-2027",
+    clientId: "cci-sxm",
+    title: { fr: "Forum BTP & reconstruction", en: "Construction & rebuilding forum" },
+    themeIds: ["th-btp-cci"],
+    format: "tables",
+    tableSize: 6,
+    rounds: 3,
+    roundMinutes: 25,
+    currentRound: 0,
+    date: "2027-03-11",
+    venue: "Galisbay, port de commerce",
+    startTime: "09:00",
+    meetingsPerPerson: 6,
+    meetingMinutes: 10,
+    breakMinutes: 3,
+    tables: 20,
+    status: "draft",
+    questions: questionsOf(["th-btp-cci"], DEMO_THEMES),
   },
 ];
 
-function buildPeople(eventId: string, qs: Question[], indexes: number[], seed: number, checkInRatio: number): Participant[] {
+type Spec = { i: number; second?: boolean };
+
+function buildPeople(event: KEvent, specs: Spec[], seed: number, checkInRatio: number, regWindowDays: number): Participant[] {
   const r = rng(seed);
-  return indexes.map((i, k) => {
-    const [company, sector, size, role, offering, seeking] = COMPANIES[i];
-    // Prénom accordé au poste (« Gérante » -> prénom féminin), noms répartis sans doublon.
-    const pool = FEMININE.test(role) ? FIRST_F : MASCULINE.test(role) ? FIRST_M : i % 2 ? FIRST_F : FIRST_M;
-    const firstName = pool[(i * 5 + seed) % pool.length];
-    const lastName = LAST[(i * 13 + seed * 3) % LAST.length];
+  let fc = 0;
+  let mc = 0;
+  const eventDay = new Date(event.date + "T12:00:00Z").getTime();
+  return specs.map(({ i, second }, k) => {
+    const [company, sector, size, baseRole, offering, seeking] = COMPANIES[i];
+    // Prénom accordé au poste (« Gérante » -> prénom féminin), noms répartis sans doublon proche.
+    let fem: boolean;
+    let role = baseRole;
+    if (second) {
+      fem = (i + k) % 2 === 0;
+      role = SECOND_ROLE[fem ? "f" : "m"][(i + k) % 4];
+    } else fem = FEMININE.test(baseRole) ? true : MASCULINE.test(baseRole) ? false : i % 2 === 1;
+    const firstName = fem ? FIRST_F[(fc++ * 11 + seed) % FIRST_F.length] : FIRST_M[(mc++ * 5 + seed) % FIRST_M.length];
+    const lastName = LAST[(k * 13 + seed * 3 + Math.floor(k / LAST.length) * 7) % LAST.length];
     const domain = slugify(company).replace(/\./g, "") + ".example";
     const checkedIn = r() < checkInRatio;
+    const themeId = themeForSector(sector, event.themeIds, DEMO_THEMES);
+    const qs = event.questions.filter((q) => q.themeId === themeId);
+    // Inscriptions : plus nombreuses à l'approche de l'événement (courbe « Avant »).
+    const daysBefore = Math.floor(regWindowDays * r() ** 1.8) + 1;
+    const registeredAt = new Date(eventDay - daysBefore * 864e5).toISOString().slice(0, 10);
+    // Arrivées entre 13 h 05 et 14 h 20, pic vers 13 h 45 (courbe « Jour J »).
+    const arr = 5 + Math.round(75 * Math.min(1, Math.max(0, (r() + r() + r()) / 3)));
+    const checkInAt = `${13 + Math.floor(arr / 60)}:${String(arr % 60).padStart(2, "0")}`;
     return {
-      id: `${eventId}-p${String(k + 1).padStart(2, "0")}`,
-      eventId,
+      id: `${event.id}-p${String(k + 1).padStart(3, "0")}`,
+      eventId: event.id,
       firstName,
       lastName,
       email: `${slugify(firstName)}@${domain}`,
@@ -167,11 +272,13 @@ function buildPeople(eventId: string, qs: Question[], indexes: number[], seed: n
       company,
       sector,
       size,
+      themeId,
+      registeredAt,
       seeking,
       offering,
       answers: answersFor(r, qs, sector),
       checkedIn,
-      checkInAt: checkedIn ? `13:${String(15 + Math.floor(r() * 44)).padStart(2, "0")}` : undefined,
+      checkInAt: checkedIn ? checkInAt : undefined,
       share: { email: true, phone: r() < 0.6, linkedin: r() < 0.8 },
       likes: [],
       passes: [],
@@ -181,14 +288,20 @@ function buildPeople(eventId: string, qs: Question[], indexes: number[], seed: n
   });
 }
 
-const allIdx = COMPANIES.map((_, i) => i);
-// Événement général : 48 entreprises. Événement IA : 34 entreprises, tous les acteurs du numérique + des utilisateurs.
-const generalIdx = allIdx.filter((i) => i % 8 !== 7).slice(0, 48);
-const iaIdx = allIdx.filter((i) => COMPANIES[i][1] === "numerique" || i % 2 === 0).slice(0, 34);
+// Événement principal : 120 inscrits (toutes les entreprises + un 2e représentant pour les plus grandes).
+const mainSpecs: Spec[] = [
+  ...COMPANIES.map((_, i) => ({ i })),
+  ...COMPANIES.map((c, i) => ({ i, c })).filter(({ c }) => c[2] === "10-49" || c[2] === "50+").map(({ i }) => ({ i, second: true })),
+].slice(0, 120);
+// Événement IA : tous les acteurs du numérique + des entreprises qui veulent s'équiper.
+const iaSpecs: Spec[] = COMPANIES.map((c, i) => ({ c, i }))
+  .filter(({ c, i }) => c[1] === "numerique" || i % 3 === 0)
+  .slice(0, 36)
+  .map(({ i }) => ({ i }));
 
 export const DEMO_PARTICIPANTS: Participant[] = [
-  ...buildPeople("evt-rencontres", QUESTIONS_GENERAL, generalIdx, 17, 0.72),
-  ...buildPeople("evt-ia", QUESTIONS_IA, iaIdx, 29, 0),
+  ...buildPeople(DEMO_EVENTS[0], mainSpecs, 17, 0.9, 30),
+  ...buildPeople(DEMO_EVENTS[1], iaSpecs, 29, 0, 25),
 ];
 
 export const DEMO_COMPANY_COUNT = COMPANIES.length;

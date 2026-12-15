@@ -18,14 +18,15 @@ export default function Questionnaire() {
   if (!me?.profileDone)
     return (
       <div>
-        <h1 className="text-2xl font-semibold">{t("Commence par ton profil", "Start with your profile")}</h1>
+        <h1 className="text-2xl font-extrabold">{t("Commence par ton profil", "Start with your profile")}</h1>
         <ButtonLink href={me ? `${base}/profil` : `${base}/connexion`} className="mt-4">
           {t("Continuer", "Continue")}
         </ButtonLink>
       </div>
     );
 
-  const qs = event.questions;
+  const qs = event.questions.filter((x) => !x.themeId || x.themeId === me.themeId);
+  if (!qs.length) return null;
   const q = qs[i];
   const cur = answers[q.id] ?? [];
   const pick = (id: string) =>
@@ -33,7 +34,9 @@ export default function Questionnaire() {
 
   function next() {
     if (i < qs.length - 1) return setI(i + 1);
-    upsertParticipant({ ...me!, answers, questionnaireDone: true });
+    // On ne garde que les réponses du thème choisi.
+    const kept = Object.fromEntries(Object.entries(answers).filter(([k]) => qs.some((x) => x.id === k)));
+    upsertParticipant({ ...me!, answers: kept, questionnaireDone: true });
     router.push(`${base}/selection`);
   }
 
@@ -42,13 +45,13 @@ export default function Questionnaire() {
       <p className="kicker">{t("Étape 3 sur 3", "Step 3 of 3")}</p>
       <div className="mt-3 grid gap-1" style={{ gridTemplateColumns: `repeat(${qs.length}, 1fr)` }} aria-hidden>
         {qs.map((_, k) => (
-          <span key={k} className={k <= i ? "h-1 bg-brand" : "h-1 bg-line"} />
+          <span key={k} className={k <= i ? "h-1.5 rounded-full bg-brand" : "h-1.5 rounded-full bg-line"} />
         ))}
       </div>
       <p className="mt-6 text-sm text-ink-3">
         {t("Question", "Question")} {i + 1}/{qs.length} · {q.type === "single" ? t("un seul choix", "one choice") : t("plusieurs choix possibles", "several choices")}
       </p>
-      <h1 className="mt-1 text-2xl font-semibold tracking-tight">{q.label[lang]}</h1>
+      <h1 className="mt-1 text-2xl font-extrabold tracking-tight">{q.label[lang]}</h1>
       <div className="mt-6 grid gap-2">
         {q.options.map((o) => (
           <Chip key={o.id} active={cur.includes(o.id)} onClick={() => pick(o.id)}>

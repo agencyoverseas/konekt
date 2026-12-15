@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { ButtonLink, Empty, ScoreBadge } from "@/components/ui";
 import { Initials } from "@/components/initials";
-import { buildSchedule, compatibility } from "@/lib/matching";
+import { addMinutes, buildSchedule, compatibility } from "@/lib/matching";
+import { planOf } from "@/lib/tables";
 import { useEventCtx } from "@/lib/use-event";
 import { useT } from "@/lib/store";
 
@@ -13,7 +14,13 @@ export default function Matchs() {
   const t = useT();
 
   const people = useMemo(() => participants.filter((p) => p.eventId === event?.id), [participants, event]);
-  const schedule = useMemo(() => (event ? buildSchedule(event, people) : []), [event, people]);
+  const schedule = useMemo(() => (event && event.format === "one-to-one" ? buildSchedule(event, people) : []), [event, people]);
+  const plan = useMemo(() => (event && event.format === "tables" ? planOf(event, people) : []), [event, people]);
+  // Format tables : tour où l'on est assis ensemble, s'il existe.
+  const sameTable = (a: string, b: string) => {
+    const i = plan.findIndex((rd) => rd.some((tb) => tb.members.includes(a) && tb.members.includes(b)));
+    return i < 0 ? null : { round: i + 1, table: plan[i].find((tb) => tb.members.includes(a))!.table };
+  };
 
   if (!event) return null;
   if (!me)
@@ -31,7 +38,7 @@ export default function Matchs() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("Tes matchs", "Your matches")}</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">{t("Tes matchs", "Your matches")}</h1>
       <p className="mt-1 text-sm text-ink-2">
         {matches.length} {t("match(s)", "match(es)")} · {pending} {t("en attente de réponse", "awaiting reply")}
       </p>
@@ -44,9 +51,9 @@ export default function Matchs() {
           </ButtonLink>
         </div>
       ) : (
-        <ul className="mt-6 divide-y divide-line border-y border-line">
+        <ul className="mt-6 space-y-3">
           {matches.map(({ p, c, m }) => (
-            <li key={p.id} className="py-4">
+            <li key={p.id} className="rounded-2xl border border-line bg-card p-4">
               <div className="flex items-start gap-3">
                 <Initials first={p.firstName} last={p.lastName} />
                 <div className="min-w-0 flex-1">
@@ -61,9 +68,20 @@ export default function Matchs() {
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                <div className="border-l-2 border-brand pl-3">
-                  <p className="kicker">{t("Rendez-vous", "Meeting")}</p>
-                  {m ? (
+                <div className="border-l-2 border-gold pl-3">
+                  <p className="kicker">{event.format === "tables" ? t("Rencontre", "Meeting") : t("Rendez-vous", "Meeting")}</p>
+                  {event.format === "tables" ? (
+                    (() => {
+                      const st = sameTable(me.id, p.id);
+                      return st ? (
+                        <p className="mt-0.5 font-semibold">
+                          {t(`Même table au tour ${st.round}`, `Same table in round ${st.round}`)} · T{st.table} · {addMinutes(event.startTime, (st.round - 1) * event.roundMinutes)}
+                        </p>
+                      ) : (
+                        <p className="mt-0.5 text-ink-3">{t("Pas à la même table : retrouvez-vous à la pause", "Not at the same table: meet at the break")}</p>
+                      );
+                    })()
+                  ) : m ? (
                     <p className="mt-0.5 font-semibold">
                       {m.time} · {t("table", "table")} {m.table}
                     </p>

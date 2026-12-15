@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { StoreProvider } from "@/lib/store";
 import { SwRegister } from "@/components/sw-register";
 import "./globals.css";
 
 // Police auto-hébergée au build par next/font (aucun appel à Google côté visiteur : RGPD).
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -19,14 +19,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#0f3d2e",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${schibsted.variable} h-full antialiased`}>
+    <html lang="fr" className={`${manrope.variable} h-full antialiased`}>
       <body className="min-h-full">
         <StoreProvider>{children}</StoreProvider>
         <SwRegister />

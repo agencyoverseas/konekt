@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { BrandScope, Button, Field, Logo, ScoreBadge, inkOn, inputCls } from "@/components/ui";
+import { BrandScope, Button, Card, Field, Logo, ScoreBadge, inkOn, inputCls } from "@/components/ui";
 import { useStore, useT } from "@/lib/store";
 import type { Client } from "@/lib/types";
 
 /** Marque blanche : chaque client a son nom, son monogramme (ou logo en V2) et sa couleur. */
-export default function Clients() {
+export function WhiteLabel() {
   const { clients, upsertClient, role } = useStore();
   const t = useT();
   const [editing, setEditing] = useState<Client>(clients[0]);
   const [saved, setSaved] = useState(false);
 
-  if (role !== "superadmin") return <p className="text-sm text-ink-3">{t("Réservé au super-admin.", "Super-admin only.")}</p>;
+  if (role !== "superadmin") return null;
 
   const set = <K extends keyof Client>(k: K, v: Client[K]) => {
     setSaved(false);
@@ -21,17 +21,15 @@ export default function Clients() {
   const validHex = /^#[0-9a-fA-F]{6}$/.test(editing.color);
 
   return (
-    <div>
-      <p className="kicker">{t("Super-admin", "Super-admin")}</p>
-      <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("Clients & marque blanche", "Clients & white label")}</h1>
-
-      <div className="mt-8 grid gap-10 lg:grid-cols-12">
+    <Card title={t("Clients & marque blanche (super-admin)", "Clients & white label (super-admin)")}>
+      <p className="-mt-2 mb-4 text-sm text-ink-2">{t("La couleur du client remplace seulement l'accent : boutons principaux, scores, puces actives. Le vert, la crème et l'or restent ceux de Konekt.", "The client colour only replaces the accent: main buttons, scores, active chips. Konekt's green, cream and gold stay.")}</p>
+      <div className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-3">
-          <ul className="border-t-2 border-ink">
+          <ul className="border-t border-line">
             {clients.map((c) => (
               <li key={c.id}>
                 <button onClick={() => setEditing(c)} className={`flex w-full items-center gap-3 border-b border-line py-3 text-left ${editing.id === c.id ? "font-semibold" : "text-ink-2"}`}>
-                  <span className="h-4 w-4" style={{ background: c.color }} aria-hidden />
+                  <span className="h-4 w-4 rounded-full" style={{ background: c.color }} aria-hidden />
                   {c.name}
                 </button>
               </li>
@@ -69,7 +67,7 @@ export default function Clients() {
             hint={validHex ? t(`Texte posé dessus : ${inkOn(editing.color) === "#ffffff" ? "blanc" : "noir"} (contraste calculé automatiquement).`, `Text on top: ${inkOn(editing.color) === "#ffffff" ? "white" : "black"} (contrast computed automatically).`) : t("Format attendu : #RRGGBB", "Expected format: #RRGGBB")}
           >
             <div className="flex gap-2">
-              <input type="color" className="h-10 w-12 border border-line" value={validHex ? editing.color : "#000000"} onChange={(e) => set("color", e.target.value)} aria-label={t("Choisir la couleur", "Pick colour")} />
+              <input type="color" className="h-10 w-12 rounded-lg border border-line" value={validHex ? editing.color : "#000000"} onChange={(e) => set("color", e.target.value)} aria-label={t("Choisir la couleur", "Pick colour")} />
               <input className={inputCls} value={editing.color} onChange={(e) => set("color", e.target.value)} />
             </div>
           </Field>
@@ -84,7 +82,7 @@ export default function Clients() {
         <div className="lg:col-span-5">
           <p className="kicker">{t("Aperçu participant", "Attendee preview")}</p>
           {validHex && (
-            <BrandScope client={editing} className="mt-3 border border-ink">
+            <BrandScope client={editing} className="mt-3 overflow-hidden rounded-2xl border border-line bg-paper">
               <div className="flex h-12 items-center border-b border-line px-4">
                 <Logo client={editing} small />
               </div>
@@ -100,14 +98,14 @@ export default function Clients() {
                   <span className="text-brand">■</span> {t("Sandrine propose : site web & digital, ce que tu cherches", "Sandrine offers website & digital, which you need")}
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <span className="flex h-10 items-center justify-center border border-ink text-sm font-semibold">{t("Passer", "Skip")}</span>
-                  <span className="flex h-10 items-center justify-center bg-brand text-sm font-semibold text-brand-ink">{t("Rencontrer", "Meet")}</span>
+                  <span className="flex h-10 items-center justify-center rounded-xl border border-line bg-card text-sm font-semibold">{t("Passer", "Skip")}</span>
+                  <span className="flex h-10 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-brand-ink">{t("Rencontrer", "Meet")}</span>
                 </div>
               </div>
             </BrandScope>
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

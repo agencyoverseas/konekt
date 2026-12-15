@@ -1,8 +1,9 @@
 "use client";
 
-import { Bar, ButtonLink, Stat } from "@/components/ui";
+import { Bar, Stat } from "@/components/ui";
 import { NEEDS, SECTORS, labelOf } from "@/lib/catalog";
 import { mutualPairs, schedulePool } from "@/lib/matching";
+import { planOf, tableEncounters } from "@/lib/tables";
 import { useStore, useT } from "@/lib/store";
 import type { KEvent, Meeting, Participant } from "@/lib/types";
 
@@ -17,7 +18,12 @@ export function computeStats(event: KEvent, people: Participant[], schedule: Mee
     people.forEach((p) => key(p).forEach((k) => m.set(k, (m.get(k) ?? 0) + 1)));
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   };
+  // Format tables : rencontres = paires assises ensemble (présents seulement une fois l'événement commencé).
+  const live = event.status === "live" || event.status === "closed";
+  const presentIds = new Set(people.filter((p) => p.checkedIn).map((p) => p.id));
+  const encounters = event.format === "tables" ? tableEncounters(planOf(event, people), live ? (id) => presentIds.has(id) : undefined) : schedule.length;
   return {
+    encounters,
     pairs,
     likes,
     present,
@@ -41,23 +47,22 @@ export function Stats({ event, people, schedule }: { event: KEvent; people: Part
 
   return (
     <div>
-      <div className="flex justify-end">
-        <ButtonLink href={`/admin/evenements/${event.id}/rapport`} variant="secondary" size="sm">
-          {t("Rapport PDF", "PDF report")}
-        </ButtonLink>
-      </div>
-      <div className="mt-4 grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label={t("Inscrits", "Registered")} value={people.length} />
         <Stat label={t("Présents", "Present")} value={s.present} />
         <Stat label={t("Matchs", "Matches")} value={s.pairs} sub={t(`${s.withMatch} personnes avec ≥ 1 match`, `${s.withMatch} people with ≥ 1 match`)} />
-        <Stat label={t("Taux de RDV", "Meeting rate")} value={`${s.meetingRate} %`} sub={t(`${s.meetings} RDV / ${s.schedulable} matchs planifiables`, `${s.meetings} meetings / ${s.schedulable} schedulable matches`)} />
+        {event.format === "tables" ? (
+          <Stat label={t("Rencontres en table", "Table encounters")} value={s.encounters} sub={t(`${event.rounds} tours, tables de ${event.tableSize}`, `${event.rounds} rounds, tables of ${event.tableSize}`)} />
+        ) : (
+          <Stat label={t("Taux de RDV", "Meeting rate")} value={`${s.meetingRate} %`} sub={t(`${s.meetings} RDV / ${s.schedulable} matchs planifiables`, `${s.meetings} meetings / ${s.schedulable} schedulable matches`)} />
+        )}
         <Stat label={t("Likes → match", "Likes → match")} value={`${s.likeToMatch} %`} sub={t(`${s.likes} likes`, `${s.likes} likes`)} />
         <Stat label={t("Satisfaction", "Satisfaction")} value={avg} sub={t(`${sv.length} avis · note /5`, `${sv.length} reviews · out of 5`)} />
       </div>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-3">
         <section>
-          <h3 className="kicker border-b-2 border-ink pb-1">{t("Secteurs représentés", "Sectors")}</h3>
+          <h3 className="kicker border-b border-line pb-1">{t("Secteurs représentés", "Sectors")}</h3>
           <div className="mt-3 space-y-2">
             {s.sectors.map(([k, v]) => (
               <Bar key={k} label={labelOf(SECTORS, k, lang)} value={v} max={s.sectors[0]?.[1] ?? 1} />
@@ -65,7 +70,7 @@ export function Stats({ event, people, schedule }: { event: KEvent; people: Part
           </div>
         </section>
         <section>
-          <h3 className="kicker border-b-2 border-ink pb-1">{t("Ce qu'ils cherchent", "What they look for")}</h3>
+          <h3 className="kicker border-b border-line pb-1">{t("Ce qu'ils cherchent", "What they look for")}</h3>
           <div className="mt-3 space-y-2">
             {s.seeking.slice(0, 10).map(([k, v]) => (
               <Bar key={k} label={labelOf(NEEDS, k, lang)} value={v} max={s.seeking[0]?.[1] ?? 1} />
@@ -73,7 +78,7 @@ export function Stats({ event, people, schedule }: { event: KEvent; people: Part
           </div>
         </section>
         <section>
-          <h3 className="kicker border-b-2 border-ink pb-1">{t("Ce qu'ils proposent", "What they offer")}</h3>
+          <h3 className="kicker border-b border-line pb-1">{t("Ce qu'ils proposent", "What they offer")}</h3>
           <div className="mt-3 space-y-2">
             {s.offering.slice(0, 10).map(([k, v]) => (
               <Bar key={k} label={labelOf(NEEDS, k, lang)} value={v} max={s.offering[0]?.[1] ?? 1} />

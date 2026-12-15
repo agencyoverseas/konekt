@@ -34,7 +34,8 @@ export function compatibility(me: Participant, other: Participant, event: KEvent
   const compB = other.seeking.length ? iOffer.length / other.seeking.length : 0;
   const complement = (compA + compB) / 2;
 
-  const qScores = event.questions.map((q) => ({ q, s: jaccard(me.answers[q.id], other.answers[q.id]) }));
+  // Seulement les questions auxquelles les deux ont répondu (événement multi-thèmes : chacun a son questionnaire).
+  const qScores = event.questions.filter((q) => me.answers[q.id]?.length && other.answers[q.id]?.length).map((q) => ({ q, s: jaccard(me.answers[q.id], other.answers[q.id]) }));
   const common = qScores.length ? qScores.reduce((t, x) => t + x.s, 0) / qScores.length : 0;
   const sameSector = me.sector === other.sector;
   const commonPart = Math.min(1, common + (sameSector ? 0.1 : 0));

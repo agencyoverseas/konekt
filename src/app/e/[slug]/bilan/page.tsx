@@ -25,14 +25,14 @@ export default function Bilan() {
     <div className="space-y-10">
       <section>
         <p className="kicker">{t("Récapitulatif", "Recap")}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{t("Tes contacts de la journée", "Your contacts from the day")}</h1>
+        <h1 className="mt-1 text-2xl font-extrabold tracking-tight">{t("Tes contacts de la journée", "Your contacts from the day")}</h1>
         <p className="mt-1 text-sm text-ink-2">{t("Cette liste t'est aussi envoyée par email.", "This list is also sent to you by email.")}</p>
         {!contacts.length ? (
           <div className="mt-4">
             <Empty>{t("Aucun contact échangé.", "No contacts exchanged.")}</Empty>
           </div>
         ) : (
-          <table className="mt-4 w-full border-t-2 border-ink text-sm">
+          <table className="mt-4 w-full border-t border-line text-sm">
             <tbody>
               {contacts.map((c) => (
                 <tr key={c.id} className="border-b border-line align-top">
@@ -68,7 +68,7 @@ export default function Bilan() {
                     role="radio"
                     aria-checked={rating === n}
                     onClick={() => setRating(n)}
-                    className={cx("num h-11 w-11 border text-sm font-semibold", n <= rating ? "border-brand bg-brand text-brand-ink" : "border-line hover:border-ink")}
+                    className={cx("num h-11 w-11 rounded-full border text-sm font-semibold", n <= rating ? "border-brand bg-brand text-brand-ink" : "border-line hover:border-ink")}
                   >
                     {n}
                   </button>
@@ -102,7 +102,7 @@ export default function Bilan() {
             </div>
             <label className="block">
               <span className="text-sm font-medium">{t("Un mot pour l'organisateur (facultatif)", "A word for the organiser (optional)")}</span>
-              <textarea className="mt-2 w-full border border-line p-3 text-sm outline-none focus:border-ink" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />
+              <textarea className="mt-2 w-full rounded-xl border border-line bg-card p-3 text-sm outline-none focus:border-leaf" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />
             </label>
             <Button
               size="lg"
