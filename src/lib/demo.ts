@@ -5,8 +5,8 @@ export const LAST_EVENT_KEY = "konekt:last-event";
 
 /**
  * Contact NexusAI affiché sur la landing (bloc « Parlons de votre prochain événement »).
- * À compléter : tant que c'est vide, les boutons s'affichent comme « à compléter » et ne mènent nulle part.
+ * Tant qu'une valeur est vide, le bouton correspondant s'affiche comme « à compléter » et ne mène nulle part.
  * WhatsApp : numéro au format international, chiffres seulement (ex. 590690000000).
  */
-export const CONTACT_EMAIL = "";
-export const CONTACT_WHATSAPP = "";
+export const CONTACT_EMAIL = "hello@nexusai-agency.fr";
+export const CONTACT_WHATSAPP = "596696531755";
