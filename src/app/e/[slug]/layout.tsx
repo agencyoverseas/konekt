@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
-import { BrandScope, LangSwitch, Loading, cx } from "@/components/ui";
+import { BrandScope, KonektMark, LangSwitch, Loading, cx } from "@/components/ui";
 import { useEventCtx } from "@/lib/use-event";
 import { useT } from "@/lib/store";
+import { InstallHint } from "@/components/install-hint";
+import { LAST_EVENT_KEY } from "@/lib/demo";
 
 /*
   Appli participant (PWA), même charte que l'admin en version téléphone :
@@ -15,6 +18,13 @@ export default function EventLayout({ children }: { children: React.ReactNode })
   const { ready, event, client, me, base, lang } = useEventCtx();
   const t = useT();
   const path = usePathname();
+  const slug = event?.slug;
+  useEffect(() => {
+    if (!slug) return;
+    try {
+      localStorage.setItem(LAST_EVENT_KEY, slug);
+    } catch {}
+  }, [slug]);
 
   if (!ready) return <Loading />;
   if (!event)
@@ -50,7 +60,10 @@ export default function EventLayout({ children }: { children: React.ReactNode })
           <LangSwitch dark />
         </div>
       </header>
-      <main className={cx("mx-auto w-full max-w-2xl flex-1 px-4 py-6", onboarded && "pb-24")}>{children}</main>
+      <main className={cx("mx-auto w-full max-w-2xl flex-1 px-4 py-6", onboarded && "pb-24")}>
+        <InstallHint />
+        {children}
+      </main>
       {onboarded && (
         <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur" aria-label={t("Navigation", "Navigation")}>
           <div className="mx-auto grid max-w-2xl grid-cols-4">
@@ -72,8 +85,9 @@ export default function EventLayout({ children }: { children: React.ReactNode })
           </div>
         </nav>
       )}
-      <footer className={cx("mx-auto w-full max-w-2xl px-4 py-4 text-xs text-ink-3", onboarded && "mb-16")}>
-        {t("Propulsé par", "Powered by")} Konekt · NexusAI
+      <footer className={cx("mx-auto flex w-full max-w-2xl items-center gap-2 px-4 py-4 text-xs text-ink-3", onboarded && "mb-16")}>
+        <KonektMark size={18} />
+        Konekt by NexusAI Agency
       </footer>
     </BrandScope>
   );

@@ -1,0 +1,206 @@
+/*
+  Landing Konekt : famille glass-nuit (Design Library n° 11).
+  Règles de la famille : un seul néon (le vert citron du logo), zéro dégradé bleu-violet,
+  halos maîtrisés. Le citron sert aux actions, aux mots-clés et aux repères, jamais aux fonds de cartes.
+  Tout est scopé sous .lp pour ne pas toucher l'admin ni l'appli (charte vert-crème-or).
+*/
+@layer components {
+.lp {
+  --lp-bg: #06100b;
+  --lp-bg-2: #0a1811;
+  --lp-card: #0e1f16;
+  --lp-card-2: #12271c;
+  --lp-line: rgba(255, 255, 255, 0.09);
+  --lp-ink: #eef4ef;
+  --lp-ink-2: #a9b9ae;
+  --lp-ink-3: #8a9c90;
+  --lp-lime: #b4ef3a;
+  --lp-lime-ink: #0a1406;
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+}
+.lp ::selection {
+  background: var(--lp-lime);
+  color: var(--lp-lime-ink);
+}
+.lp .script {
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  color: var(--lp-lime);
+  letter-spacing: 0;
+  display: inline-block;
+  padding-right: 0.08em;
+}
+.lp .underline-brush {
+  position: relative;
+}
+.lp .underline-brush::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 0;
+  bottom: -0.04em;
+  height: 0.09em;
+  border-radius: 999px;
+  background: var(--lp-lime);
+  transform: rotate(-2.5deg);
+}
+
+/* Halo vert qui respire derrière les mockups */
+.lp .halo {
+  position: absolute;
+  border-radius: 999px;
+  border: 1.5px solid rgba(180, 239, 58, 0.45);
+  box-shadow:
+    0 0 40px rgba(180, 239, 58, 0.18),
+    inset 0 0 60px rgba(180, 239, 58, 0.08);
+  animation: lp-breathe 6s ease-in-out infinite;
+}
+.lp .glow {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgba(150, 215, 60, 0.28), rgba(150, 215, 60, 0) 70%);
+  pointer-events: none;
+}
+/* Socle façon podium */
+.lp .podium {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #1d3a26 0%, #0c1c13 55%, #07120c 100%);
+  box-shadow:
+    0 -1px 0 rgba(180, 239, 58, 0.35),
+    0 30px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Cadres d'appareils */
+.lp .phone {
+  position: relative;
+  border-radius: 2.6rem;
+  padding: 0.55rem;
+  background: linear-gradient(160deg, #2a3a30, #0d1712 40%, #1c2a22);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 40px 80px rgba(0, 0, 0, 0.55);
+}
+.lp .phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2.1rem;
+}
+.lp .phone::before {
+  content: "";
+  position: absolute;
+  top: 0.95rem;
+  left: 50%;
+  width: 28%;
+  height: 0.9rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #050906;
+  z-index: 1;
+}
+.lp .laptop {
+  position: relative;
+  border-radius: 1rem 1rem 0.4rem 0.4rem;
+  padding: 0.6rem 0.6rem 0.9rem;
+  background: linear-gradient(170deg, #26352c, #0d1712);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 40px 80px rgba(0, 0, 0, 0.55);
+}
+.lp .laptop img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.45rem;
+}
+.lp .laptop::after {
+  content: "";
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -0.9rem;
+  height: 0.9rem;
+  border-radius: 0 0 1.2rem 1.2rem;
+  background: linear-gradient(180deg, #2c3b31, #111b15);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Filet décoratif à côté des sur-titres (comme la référence) */
+.lp .kick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lp-lime);
+}
+.lp .kick::after {
+  content: "";
+  width: 3.5rem;
+  height: 1px;
+  background: rgba(180, 239, 58, 0.5);
+}
+
+/* Apparition douce au défilement */
+.lp .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lp .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+}
+
+@keyframes lp-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+}
+@keyframes lp-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.lp .float {
+  animation: lp-float 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .halo,
+  .lp .float {
+    animation: none;
+  }
+  .lp .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .lp * {
+    scroll-behavior: auto !important;
+  }
+}
+html:has(.lp) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  background: #06100b;
+}

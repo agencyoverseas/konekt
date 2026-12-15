@@ -51,7 +51,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <KonektMark size={34} />
           <span>
             <span className="block text-lg leading-tight font-extrabold tracking-tight text-white">Konekt</span>
-            <span className="block text-xs text-forest-ink/70">{role === "superadmin" ? "NexusAI · super-admin" : (brandClient?.name ?? "")}</span>
+            <span className="block text-xs text-forest-ink/70">{role === "superadmin" ? "by NexusAI Agency · super-admin" : (brandClient?.name ?? "")}</span>
           </span>
         </Link>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3" aria-label={t("Navigation admin", "Admin navigation")}>
