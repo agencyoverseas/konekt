@@ -1,13 +1,14 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useRouteParam } from "@/lib/route-param";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Loading } from "@/components/ui";
 import { useStore } from "@/lib/store";
 
 /** Ancienne adresse d'un événement : on le sélectionne et on ouvre ses réglages. */
 export default function Page() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam("id", "evenements");
   const { setCurrentEvent, ready } = useStore();
   const router = useRouter();
   useEffect(() => {

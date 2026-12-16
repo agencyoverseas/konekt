@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import type { Client } from "@/lib/types";
+import { asset } from "@/lib/base";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -162,14 +163,11 @@ export function Logo({ client, small }: { client?: Client; small?: boolean }) {
   );
 }
 
-/** Marque Konekt (sidebar) : K or sur vert. */
+/** Marque Konekt : symbole KX (logo officiel) sur tuile sombre. Sert dans la sidebar admin, l'appli et la landing. */
 export function KonektMark({ size = 32 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true">
-      <rect width="512" height="512" rx="112" fill="#17503d" />
-      <rect x="128" y="112" width="64" height="288" rx="12" fill="#c8a96a" />
-      <polygon points="220,256 352,112 420,112 288,256 420,400 352,400" fill="#fbf9f3" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={asset("/brand/konekt-tile.png")} width={size} height={size} alt="" aria-hidden="true" className="shrink-0 rounded-[22%]" />
   );
 }
 

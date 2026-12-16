@@ -3,6 +3,18 @@
 Matchmaking B2B pour événements (rencontres d'affaires, speed meetings). Produit NexusAI, en marque blanche.
 Prototype de démonstration pour la CCI de Saint-Martin : tous les écrans sont présents, les données sont fictives.
 
+## Landing page
+
+La page d'accueil (`/`) présente Konekt à la CCI et donne aux participants le QR code / lien d'installation de l'app. Code : `src/components/landing/landing.tsx`.
+
+**Site complet en ligne (GitHub Pages)** : https://agencyoverseas.github.io/konekt/ : landing, app participant (`/e/...`), admin (`/admin`) et démo (`/demo`), tous reliés. Le QR code de la landing ouvre l'app à cette adresse.
+Il est publié automatiquement à chaque push sur `main` par `.github/workflows/pages.yml` (prérequis une seule fois : Settings > Pages > Source = « GitHub Actions »). En local : `npm run build:pages` produit le dossier `out/`.
+Limites de l'export statique : pas de serveur, donc l'envoi réel des emails reste en mode démo, et les données vivent dans le navigateur de chaque visiteur.
+
+Copie de la landing seule, ouvrable sans rien installer : [`landing-static/index.html`](landing-static/index.html) (FR) et [`landing-static/en.html`](landing-static/en.html) (EN).
+
+<p><img src="docs/landing/landing-fr-page-desktop.jpg" width="640" alt="Landing Konekt, ordinateur"> <img src="docs/landing/landing-fr-mobile.jpg" width="220" alt="Landing Konekt, mobile"></p>
+
 ## Lancer en local
 
 ```bash

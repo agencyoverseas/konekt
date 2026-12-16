@@ -1,7 +1,7 @@
 "use client";
 
+import { useRouteParam } from "@/lib/route-param";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { Icon } from "@/components/icons";
 import { Avatar, Button, Card, Empty, Pill, ScoreBadge, cx } from "@/components/ui";
@@ -16,7 +16,7 @@ import { themeColor } from "@/lib/themes";
   profil, besoins / offres, réponses, matchs, tables à chaque tour, RDV, présence, sondage.
 */
 export default function ParticipantRecord() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam("id", "participants");
   const { participants, events, themes, surveys, lang, checkIn, clients } = useStore();
   const t = useT();
   const p = participants.find((x) => x.id === id);

@@ -1,7 +1,8 @@
 "use client";
 
+import { useRouteParam } from "@/lib/route-param";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { QuestionsEditor } from "@/components/admin/questions";
 import { Button, Card, Chip, Empty, Field, Pill, inputCls } from "@/components/ui";
@@ -12,7 +13,7 @@ import { CCI_ID, useAdmin } from "@/lib/use-admin";
 import type { Theme } from "@/lib/types";
 
 export default function ThemeEditor() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteParam("id", "questionnaires");
   const { themes, role, participants, events, lang, upsertTheme, deleteTheme } = useAdmin();
   const t = useT();
   const router = useRouter();
