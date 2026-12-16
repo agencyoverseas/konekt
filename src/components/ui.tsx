@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import type { Client } from "@/lib/types";
+import { asset } from "@/lib/base";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -166,7 +167,7 @@ export function Logo({ client, small }: { client?: Client; small?: boolean }) {
 export function KonektMark({ size = 32 }: { size?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/brand/konekt-tile.png" width={size} height={size} alt="" aria-hidden="true" className="shrink-0 rounded-[22%]" />
+    <img src={asset("/brand/konekt-tile.png")} width={size} height={size} alt="" aria-hidden="true" className="shrink-0 rounded-[22%]" />
   );
 }
 

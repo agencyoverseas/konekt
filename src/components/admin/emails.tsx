@@ -5,6 +5,7 @@ import { Button } from "@/components/ui";
 import { recapEmail } from "@/lib/emails";
 import { useStore, useT } from "@/lib/store";
 import type { Client, KEvent, Participant } from "@/lib/types";
+import { BASE, STATIC_EXPORT } from "@/lib/base";
 
 export function Emails({ event, client, people }: { event: KEvent; client?: Client; people: Participant[] }) {
   const { lang } = useStore();
@@ -17,14 +18,16 @@ export function Emails({ event, client, people }: { event: KEvent; client?: Clie
   const [status, setStatus] = useState("");
 
   const contactsOf = (me: Participant) => people.filter((p) => p.id !== me.id && me.likes.includes(p.id) && p.likes.includes(me.id));
-  const build = (me: Participant) => recapEmail({ client, event, me, contacts: contactsOf(me), surveyUrl: `${origin}/e/${event.slug}/bilan`, lang });
+  const build = (me: Participant) => recapEmail({ client, event, me, contacts: contactsOf(me), surveyUrl: `${origin}${BASE}/e/${event.slug}/bilan`, lang });
   const sel = people.find((p) => p.id === selId);
   const preview = sel ? build(sel) : null;
 
   async function sendAll() {
     setStatus(t("Envoi…", "Sending…"));
     const messages = recipients.map((p) => ({ to: p.email, ...build(p) }));
-    const res = await fetch("/api/emails", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages }) }).then((r) => r.json());
+    const res = STATIC_EXPORT
+      ? { mode: "demo", total: messages.length, sent: 0, error: undefined }
+      : await fetch(`${BASE}/api/emails`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages }) }).then((r) => r.json());
     setStatus(
       res.mode === "demo"
         ? t(`Mode démo : ${res.total} emails prêts, aucun envoyé (clé Resend non configurée).`, `Demo mode: ${res.total} emails ready, none sent (Resend key not set).`)

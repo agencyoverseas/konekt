@@ -1,11 +1,11 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useRouteParam } from "./route-param";
 import { useStore } from "./store";
 
 /** Événement courant (d'après l'URL /e/[slug]), son client (marque blanche) et le participant connecté. */
 export function useEventCtx() {
-  const { slug } = useParams<{ slug: string }>();
+  const slug = useRouteParam("slug", "e");
   const store = useStore();
   const event = store.events.find((e) => e.slug === slug);
   const client = event ? store.clients.find((c) => c.id === event.clientId) : undefined;

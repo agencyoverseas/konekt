@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useStore } from "@/lib/store";
 import { CONTACT_EMAIL, CONTACT_WHATSAPP, DEMO_EVENT_SLUG } from "@/lib/demo";
+import { BASE, asset } from "@/lib/base";
 
 type Lang = "fr" | "en";
 type T = (fr: string, en: string) => string;
@@ -103,7 +104,7 @@ function I({ name, className = "h-5 w-5" }: { name: LpIconName; className?: stri
   );
 }
 
-const shot = (lang: Lang, name: string) => `/landing/${lang}-${name}.webp`;
+const shot = (lang: Lang, name: string) => `${BASE}/landing/${lang}-${name}.webp`;
 
 /* ---------- Boutons ---------- */
 function PrimaryLink({ href, children, className = "" }: { href: string; children: React.ReactNode; className?: string }) {
@@ -132,7 +133,7 @@ function Nav({ t, lang, setLang, appHref }: { t: T; lang: Lang; setLang: (l: Lan
     <header className="sticky top-0 z-40 border-b border-transparent bg-[var(--lp-bg)]/80 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
         <a href="#accueil" className="flex items-center gap-2.5" aria-label="Konekt">
-          <img src="/brand/konekt-kx.png" alt="" width={46} height={27} className="h-7 w-auto" />
+          <img src={asset("/brand/konekt-kx.png")} alt="" width={46} height={27} className="h-7 w-auto" />
           <span className="leading-none">
             <span className="block text-lg font-extrabold tracking-[0.08em]">
               KONEK<span className="text-[var(--lp-lime)]">T</span>
@@ -255,7 +256,7 @@ function Hero({ t, lang, appHref }: { t: T; lang: Lang; appHref: string }) {
         <div className="reveal relative mx-auto h-[34rem] w-full max-w-[34rem] sm:h-[40rem] lg:col-span-6" aria-hidden>
           <div className="halo top-[2%] left-1/2 h-[25rem] w-[25rem] -translate-x-1/2 sm:h-[30rem] sm:w-[30rem]" />
           <div className="podium bottom-[2%] left-1/2 h-24 w-[88%] -translate-x-1/2" />
-          <img src={`/brand/konekt-emblem-${lang}.webp`} alt="" className="absolute top-[6%] left-0 z-10 hidden w-[30%] sm:block max-w-[10rem] drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]" />
+          <img src={asset(`/brand/konekt-emblem-${lang}.webp`)} alt="" className="absolute top-[6%] left-0 z-10 hidden w-[30%] sm:block max-w-[10rem] drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]" />
           <div className="absolute bottom-[8%] left-[56%] w-[14.5rem] -translate-x-1/2 sm:w-[17rem]">
             <div className="phone float" style={{ animationDelay: "-2s" }}>
               <img src={shot(lang, "selection")} alt="" width={390} height={844} />
@@ -568,7 +569,7 @@ function Participants({ t, lang, appHref }: { t: T; lang: Lang; appHref: string 
   const [os, setOs] = useState<"ios" | "android">("ios");
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- l'origine et le système ne sont connus que dans le navigateur
-    setUrl(`${window.location.origin}${appHref}`);
+    setUrl(`${window.location.origin}${BASE}${appHref}/`);
     if (/Android/i.test(navigator.userAgent)) setOs("android");
   }, [appHref]);
 
@@ -770,7 +771,7 @@ function Footer({ t, lang }: { t: T; lang: Lang }) {
     <footer className="border-t border-[var(--lp-line)] bg-[#040a07]">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-12 md:px-8">
         <div className="md:col-span-5">
-          <img src={`/brand/konekt-emblem-${lang}.webp`} alt="Konekt" width={640} height={640} className="h-28 w-auto" loading="lazy" />
+          <img src={asset(`/brand/konekt-emblem-${lang}.webp`)} alt="Konekt" width={640} height={640} className="h-28 w-auto" loading="lazy" />
           <p className="mt-5 text-sm font-bold">Konekt by NexusAI Agency</p>
           <p className="mt-1 max-w-sm text-sm text-[var(--lp-ink-3)]">
             {t(

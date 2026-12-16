@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { ButtonLink, KonektMark, LangSwitch, Loading } from "@/components/ui";
 import { useStore, useT } from "@/lib/store";
+import { asset } from "@/lib/base";
 
 /** Page d'accueil de la démo : deux portes d'entrée (participant / organisateur) et le mode d'emploi de la démo connectée. */
 export default function Home() {
@@ -104,10 +105,10 @@ export default function Home() {
           </ol>
           {main && (
             <div className="mt-4 flex flex-wrap gap-2">
-              <a href="/admin" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-forest px-4 text-sm font-bold text-white">
+              <a href={asset("/admin/")} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-forest px-4 text-sm font-bold text-white">
                 {t("Dashboard (nouvel onglet)", "Dashboard (new tab)")} <Icon name="external" className="h-4 w-4" />
               </a>
-              <a href={`/e/${main.slug}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-forest/20 bg-card px-4 text-sm font-bold">
+              <a href={asset(`/e/${main.slug}/`)} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-forest/20 bg-card px-4 text-sm font-bold">
                 {t("Appli participant (nouvel onglet)", "Attendee app (new tab)")} <Icon name="external" className="h-4 w-4" />
               </a>
             </div>

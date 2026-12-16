@@ -6,6 +6,7 @@ import { Button, Field, inputCls } from "@/components/ui";
 import { useEventCtx } from "@/lib/use-event";
 import { useT } from "@/lib/store";
 import { sendMagicLink } from "@/lib/supabase";
+import { BASE } from "@/lib/base";
 
 /*
   Connexion par lien magique.
@@ -28,7 +29,7 @@ export default function Connexion() {
     setErr("");
     if (!/^\S+@\S+\.\S+$/.test(email)) return setErr(t("Adresse email invalide.", "Invalid email address."));
     if (!consent) return setErr(t("Merci d'accepter le traitement de tes données.", "Please accept the processing of your data."));
-    const res = await sendMagicLink(email, `${location.origin}${base}/profil`);
+    const res = await sendMagicLink(email, `${location.origin}${BASE}${base}/profil`);
     if (res === "error") return setErr(t("Envoi impossible, réessaie.", "Could not send, try again."));
     setSent(res);
   }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/store";
+import { asset } from "@/lib/base";
 
 type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 const KEY = "konekt:install-hint-dismissed";
@@ -53,7 +54,7 @@ export function InstallHint() {
   return (
     <div className="mb-5 flex items-start gap-3 rounded-2xl border border-line bg-card p-4 text-sm" role="note">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/konekt-tile.png" width={36} height={36} alt="" className="shrink-0 rounded-lg" />
+      <img src={asset("/brand/konekt-tile.png")} width={36} height={36} alt="" className="shrink-0 rounded-lg" />
       <div className="min-w-0 flex-1">
         <p className="font-bold">{t("Installez l'appli Konekt", "Install the Konekt app")}</p>
         {ios ? (
