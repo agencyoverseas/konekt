@@ -7,6 +7,8 @@ export type Client = {
   shortName: string;
   color: string; // couleur de marque (marque blanche)
   logoText: string; // monogramme affiché tant qu'aucun logo n'est chargé
+  contactEmail?: string; // contact organisateur affiché dans « Aide / infos pratiques »
+  contactPhone?: string; // format international, ex. +590 590 00 00 00
 };
 
 export type QuestionType = "single" | "multiple";
@@ -90,6 +92,7 @@ export type Participant = {
   passes: string[];
   matchedAt?: Record<string, string>; // autreId -> heure HH:MM du like mutuel
   isDemoUser?: boolean;
+  photo?: string; // photo facultative (data URL redimensionnée), initiales sinon
   profileDone?: boolean;
   questionnaireDone?: boolean;
 };
@@ -113,3 +116,9 @@ export type Meeting = {
   time: string;
   score: number;
 };
+
+/** Annonce de l'organisateur, écrite dans l'admin et affichée dans l'appli participant. */
+export type Announcement = { id: string; eventId: string; text: string; at: string; date: string };
+
+/** Échange de contacts par scan de badge : immédiat, chacun voit ce que l'autre a choisi de partager. */
+export type Exchange = { a: string; b: string; eventId: string; at: string };

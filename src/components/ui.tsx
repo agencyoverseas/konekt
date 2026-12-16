@@ -130,7 +130,7 @@ export function Pill({ tone = "neutral", children, className }: { tone?: PillTon
 
 export function ScoreBadge({ score }: { score: number }) {
   return (
-    <span className="num inline-flex h-7 items-center rounded-full bg-brand px-2.5 text-sm font-bold text-brand-ink" aria-label={`${score} %`}>
+    <span className="k-score num inline-flex h-7 items-center rounded-full bg-brand px-2.5 text-sm font-bold text-brand-ink" aria-label={`${score} %`}>
       {score} %
     </span>
   );

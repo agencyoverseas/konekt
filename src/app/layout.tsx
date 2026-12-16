@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Instrument_Serif, Manrope } from "next/font/google";
 import { StoreProvider } from "@/lib/store";
 import { SwRegister } from "@/components/sw-register";
 import "./globals.css";
@@ -9,6 +9,14 @@ const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+});
+
+// Serif des titres et grands chiffres de l'appli participant (thème sombre).
+const serif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -26,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${manrope.variable} h-full antialiased`}>
+    <html lang="fr" className={`${manrope.variable} ${serif.variable} h-full antialiased`}>
       <body className="min-h-full">
         <StoreProvider>{children}</StoreProvider>
         <SwRegister />
