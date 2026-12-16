@@ -14,7 +14,7 @@ import { BASE } from "@/lib/base";
   - Sinon (démo), on affiche le lien à l'écran : un clic simule l'ouverture de l'email.
 */
 export default function Connexion() {
-  const { event, base, joinEvent, enterAsDemo } = useEventCtx();
+  const { event, base, joinEvent, enterAsDemoAccount } = useEventCtx();
   const t = useT();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -40,8 +40,9 @@ export default function Connexion() {
   }
 
   function demoPersona() {
-    enterAsDemo(event!.id);
-    router.push(`${base}/selection`);
+    // Profil démo : inscrit à cet événement, à l'atelier IA de janvier et à une matinale passée.
+    enterAsDemoAccount();
+    router.push("/moi");
   }
 
   if (sent)

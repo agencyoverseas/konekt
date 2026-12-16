@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AnnounceCard } from "@/components/admin/announce";
 import { AreaChart, Donut, Tabs } from "@/components/admin/charts";
 import { Icon } from "@/components/icons";
 import { Avatar, Card, Empty, Kpi, Pill, cx } from "@/components/ui";
@@ -58,6 +59,8 @@ export default function Dashboard() {
           </Link>
         </div>
       </div>
+
+      {event.status !== "closed" && <AnnounceCard event={event} />}
 
       {/* KPI */}
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-5">

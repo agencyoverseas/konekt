@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#04110c;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const mode = new URLSearchParams(location.search).get('mode') || 'card';
+const W = 1200, H = mode === 'card' ? 1000 : 1000;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#04110c');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+camera.position.set(0, 0.4, 9.5); camera.lookAt(0, 0, 0);
+
+// Lights: mint from below-right, gold from top-left
+const mint = new THREE.PointLight('#4fe3a8', 120, 30); mint.position.set(3, -2.5, 3); scene.add(mint);
+const gold = new THREE.PointLight('#e6c27a', 90, 30); gold.position.set(-4, 4, 4); scene.add(gold);
+const back = new THREE.PointLight('#2bd59a', 160, 30); back.position.set(0, 0, -4); scene.add(back);
+scene.add(new THREE.AmbientLight('#0d3a2a', 0.6));
+
+// Seeded random
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// Emerald crystals cluster: prismes hexagonaux à pointe, arêtes lumineuses (bloom)
+const crystalMat = new THREE.MeshPhysicalMaterial({ color: '#0b6a47', metalness: 0.25, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04, emissive: '#0a5e3f', emissiveIntensity: 0.55, flatShading: true });
+const darkCrystal = crystalMat.clone(); darkCrystal.color = new THREE.Color('#063a27'); darkCrystal.emissive = new THREE.Color('#05301f');
+const edgeMat = new THREE.LineBasicMaterial({ color: '#7dffd0', transparent: true, opacity: 0.55 });
+function crystal(x, y, z, s, rx, rz, mat) {
+  const h = 1.3 + rnd() * 1.4;
+  const body = new THREE.CylinderGeometry(0.3, 0.36, h, 6, 1); body.translate(0, h / 2, 0);
+  const tip = new THREE.ConeGeometry(0.3, 0.55 + rnd() * 0.3, 6, 1); tip.translate(0, h + 0.3, 0);
+  const grp = new THREE.Group();
+  for (const g of [body, tip]) { grp.add(new THREE.Mesh(g, mat)); grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat)); }
+  grp.position.set(x, y, z); grp.scale.setScalar(s); grp.rotation.set(rx, rnd() * 3, rz); scene.add(grp);
+}
+const cy = mode === 'card' ? -2.15 : -1.2;
+const n = mode === 'card' ? 22 : 30;
+for (let i = 0; i < n; i++) {
+  const a = (i / n) * Math.PI * 2 + rnd() * 0.4;
+  const r = (mode === 'card' ? 2.0 : 2.8) * (0.25 + rnd() * 0.8);
+  crystal(Math.cos(a) * r, cy + rnd() * 0.3, Math.sin(a) * r * 0.55 - 0.8, 0.45 + rnd() * 0.7, (rnd() - 0.5) * 1.0, (rnd() - 0.5) * 1.2, rnd() < 0.4 ? darkCrystal : crystalMat);
+}
+// Rock base
+const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, 1), new THREE.MeshStandardMaterial({ color: '#03100b', roughness: 0.85, metalness: 0.2, flatShading: true }));
+rock.scale.set(1.4, 0.45, 0.9); rock.position.set(0, cy - 0.9, -0.8); scene.add(rock);
+
+// Floating sparkles
+const sp = new THREE.BufferGeometry(); const pts = [];
+for (let i = 0; i < 140; i++) pts.push((rnd() - 0.5) * 9, (rnd() - 0.3) * 6, (rnd() - 0.5) * 4 - 1);
+sp.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+scene.add(new THREE.Points(sp, new THREE.PointsMaterial({ color: '#8fffd2', size: 0.035, transparent: true, opacity: 0.85 })));
+
+if (mode === 'card') {
+  // Card front texture
+  const logo = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = '/konekt-kx.png'; });
+  const c = document.createElement('canvas'); c.width = 1712; c.height = 1080; const x = c.getContext('2d');
+  const grd = x.createLinearGradient(0, 0, 1712, 1080); grd.addColorStop(0, '#18241f'); grd.addColorStop(0.45, '#060908'); grd.addColorStop(1, '#0e1a14');
+  x.fillStyle = grd; x.fillRect(0, 0, 1712, 1080);
+  // emerald vein
+  const v = x.createLinearGradient(900, 0, 1500, 1080); v.addColorStop(0, 'rgba(79,227,168,0)'); v.addColorStop(0.5, 'rgba(79,227,168,0.18)'); v.addColorStop(1, 'rgba(79,227,168,0)');
+  x.fillStyle = v; x.beginPath(); x.moveTo(1000, 0); x.lineTo(1350, 0); x.lineTo(1100, 1080); x.lineTo(760, 1080); x.fill();
+  x.fillStyle = '#e9d29a'; x.font = '800 92px Helvetica, Arial, sans-serif';
+  x.letterSpacing = '34px'; x.fillText('KONEKT', 110, 200);
+  x.drawImage(logo, 1430, 95, 170, 170);
+  // chip
+  const cg = x.createLinearGradient(110, 330, 330, 500); cg.addColorStop(0, '#f6e2a6'); cg.addColorStop(0.5, '#b08a45'); cg.addColorStop(1, '#ecd08e');
+  x.fillStyle = cg; x.beginPath(); x.roundRect(110, 330, 230, 170, 26); x.fill();
+  x.strokeStyle = 'rgba(80,55,20,0.55)'; x.lineWidth = 5; x.beginPath(); x.moveTo(110, 415); x.lineTo(340, 415); x.moveTo(225, 330); x.lineTo(225, 500); x.stroke();
+  x.letterSpacing = '0px'; x.fillStyle = '#d9b974'; x.font = '400 64px Georgia, serif'; x.fillText('Business network', 110, 900);
+  x.fillStyle = 'rgba(233,210,154,0.7)'; x.font = '600 40px Helvetica, Arial'; x.letterSpacing = '10px'; x.fillText('BY NEXUSAI AGENCY', 110, 980);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const cw = 3.4, ch = 3.4 / 1.586;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(cw, ch, 0.06, 6, 0.16), new THREE.MeshPhysicalMaterial({ color: '#050806', metalness: 0.6, roughness: 0.25, clearcoat: 1 }));
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(cw - 0.06, ch - 0.06), new THREE.MeshPhysicalMaterial({ map: tex, metalness: 0.35, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 }));
+  front.position.z = 0.031;
+  // rounded corners mask for front plane via alphaMap
+  const m = document.createElement('canvas'); m.width = 856; m.height = 540; const mx = m.getContext('2d'); mx.fillStyle = '#000'; mx.fillRect(0,0,856,540); mx.fillStyle = '#fff'; mx.beginPath(); mx.roundRect(0, 0, 856, 540, 40); mx.fill();
+  front.material.alphaMap = new THREE.CanvasTexture(m); front.material.transparent = true;
+  const edge = new THREE.Mesh(new RoundedBoxGeometry(cw + 0.05, ch + 0.05, 0.04, 6, 0.18), new THREE.MeshStandardMaterial({ color: '#c9a45c', metalness: 1, roughness: 0.22 }));
+  edge.position.z = -0.012;
+  const card = new THREE.Group(); card.add(edge, body, front);
+  card.position.set(0.1, 0.55, 0.6); card.rotation.set(-0.32, 0.42, -0.2); scene.add(card);
+  // gold orbit ring
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.022, 16, 200), new THREE.MeshStandardMaterial({ color: '#e2bf72', metalness: 1, roughness: 0.15, emissive: '#6b4f18', emissiveIntensity: 0.5 }));
+  ring.position.set(0.1, 0.4, 0.3); ring.rotation.set(1.25, 0.25, 0.3); scene.add(ring);
+}
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.55, 0.6, 0.62));
+composer.addPass(new OutputPass());
+composer.render();
+requestAnimationFrame(() => { composer.render(); window.__png = renderer.domElement.toDataURL('image/png'); window.__done = true; });
+</script></body></html>

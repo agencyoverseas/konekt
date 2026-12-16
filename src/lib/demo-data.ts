@@ -148,7 +148,7 @@ function answersFor(r: () => number, qs: Question[], sector: string): Record<str
 }
 
 export const DEMO_CLIENTS: Client[] = [
-  { id: "cci-sxm", name: "CCI de Saint-Martin", shortName: "CCI Saint-Martin", color: "#0B5CAD", logoText: "CCI" },
+  { id: "cci-sxm", name: "CCI de Saint-Martin", shortName: "CCI Saint-Martin", color: "#0B5CAD", logoText: "CCI", contactEmail: "evenements@cci-sxm.example", contactPhone: "+590 590 00 00 00" },
   { id: "nexusai", name: "NexusAI Agency", shortName: "NexusAI", color: "#0F3D2E", logoText: "NX" },
 ];
 
@@ -230,6 +230,28 @@ export const DEMO_EVENTS: KEvent[] = [
     status: "draft",
     questions: questionsOf(["th-btp-cci"], DEMO_THEMES),
   },
+  // Événement passé : donne un historique et un carnet de contacts à l'espace perso de démo.
+  {
+    id: "evt-matinale",
+    slug: "matinale-export-2026",
+    clientId: "cci-sxm",
+    title: { fr: "Matinale export Caraïbes", en: "Caribbean export breakfast" },
+    themeIds: ["th-general"],
+    format: "one-to-one",
+    tableSize: 5,
+    rounds: 3,
+    roundMinutes: 20,
+    currentRound: 0,
+    date: "2026-10-15",
+    venue: "Marigot, CCI de Saint-Martin",
+    startTime: "08:30",
+    meetingsPerPerson: 4,
+    meetingMinutes: 10,
+    breakMinutes: 2,
+    tables: 12,
+    status: "closed",
+    questions: questionsOf(["th-general"], DEMO_THEMES),
+  },
 ];
 
 type Spec = { i: number; second?: boolean };
@@ -299,9 +321,16 @@ const iaSpecs: Spec[] = COMPANIES.map((c, i) => ({ c, i }))
   .slice(0, 36)
   .map(({ i }) => ({ i }));
 
+// Matinale export (passée) : une trentaine d'entreprises tournées vers l'export et le commerce.
+const matinaleSpecs: Spec[] = COMPANIES.map((c, i) => ({ c, i }))
+  .filter(({ i }) => i % 2 === 1)
+  .slice(0, 28)
+  .map(({ i }) => ({ i }));
+
 export const DEMO_PARTICIPANTS: Participant[] = [
   ...buildPeople(DEMO_EVENTS[0], mainSpecs, 17, 0.9, 30),
   ...buildPeople(DEMO_EVENTS[1], iaSpecs, 29, 0, 25),
+  ...buildPeople(DEMO_EVENTS[3], matinaleSpecs, 41, 0.85, 20),
 ];
 
 export const DEMO_COMPANY_COUNT = COMPANIES.length;

@@ -5,7 +5,9 @@ import { DEMO_CLIENTS, DEMO_EVENTS, DEMO_PARTICIPANTS, DEMO_THEMES } from "./dem
 import { compatibility, demoLikesBack, mutualPairs } from "./matching";
 import { computePlan, planOf } from "./tables";
 import { questionsOf } from "./themes";
-import type { Client, EventFormat, KEvent, Lang, Participant, Role, Survey, Theme } from "./types";
+import { accountRecords } from "./account";
+import { themeForSector } from "./themes";
+import type { Announcement, Client, EventFormat, Exchange, KEvent, Lang, Participant, Role, ShareSettings, Survey, Theme } from "./types";
 
 /*
   Store de démonstration
@@ -26,13 +28,16 @@ type State = {
   events: KEvent[];
   participants: Participant[];
   surveys: Survey[];
+  announcements: Announcement[]; // annonces écrites par l'organisateur dans l'admin
+  exchanges: Exchange[]; // échanges de contacts par scan de badge
+  notes: Record<string, string>; // note perso par contact (clé = email, commune à tous les événements)
   me: Record<string, string>; // eventId -> participantId de l'utilisateur de la démo
   currentEventId: string;
   scenario: { running: boolean; owner: string; tick: number };
 };
 
 const KEY = "konekt-demo";
-const VERSION = 4;
+const VERSION = 5;
 
 const toMin = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
@@ -88,6 +93,9 @@ function seed(): State {
     events,
     participants,
     surveys: [],
+    announcements: [],
+    exchanges: [],
+    notes: {},
     me: {},
     currentEventId: "evt-rencontres",
     scenario: { running: false, owner: "", tick: 0 },
@@ -110,6 +118,12 @@ type Ctx = State & {
   upsertParticipant: (p: Participant) => void;
   joinEvent: (eventId: string, email: string) => Participant;
   enterAsDemo: (eventId: string) => Participant;
+  enterAsDemoAccount: () => void; // profil démo inscrit à 3 événements (en cours, à venir, passé)
+  announce: (eventId: string, text: string) => void;
+  exchangeWith: (otherId: string) => "new" | "known" | "self" | "unknown";
+  setNote: (key: string, text: string) => void;
+  updateAccount: (patch: { photo?: string | null; share?: ShareSettings }) => void;
+  deleteAccount: () => void;
   like: (eventId: string, otherId: string) => boolean; // renvoie true si match
   pass: (eventId: string, otherId: string) => void;
   checkIn: (participantId: string, value?: boolean) => void;
@@ -181,6 +195,63 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const patchEvent = useCallback((id: string, fn: (e: KEvent) => KEvent) => {
     setState((s) => ({ ...s, events: s.events.map((e) => (e.id === id ? fn(e) : e)) }));
+  }, []);
+
+  // Profil de démo (Alexia) inscrit à un événement : fiche remplie, questionnaire répondu.
+  const demoEnter = useCallback((eventId: string): Participant => {
+    const id = `${eventId}-me-demo`;
+    const s0 = stateRef.current;
+    const ev = s0.events.find((e) => e.id === eventId) ?? s0.events[0];
+    const themeId = ev.themeIds.includes("th-tourisme") ? "th-tourisme" : ev.themeIds[0];
+    const answers: Record<string, string[]> = {};
+    for (const q of ev.questions.filter((q) => !q.themeId || q.themeId === themeId)) answers[q.id] = [q.options[q.type === "single" ? Math.min(1, q.options.length - 1) : 0].id];
+    const live = ev.status === "live";
+    const p: Participant = {
+      id,
+      eventId,
+      firstName: "Alexia",
+      lastName: "Démo",
+      email: "alexia@konekt-demo.example",
+      phone: "+590 690 00 00 00",
+      linkedin: "linkedin.com/in/alexia-demo",
+      role: "Gérante",
+      company: "Alizés Événements (démo)",
+      sector: "tourisme",
+      size: "2-9",
+      themeId,
+      registeredAt: new Date(new Date(ev.date).getTime() - 5 * 864e5).toISOString().slice(0, 10),
+      seeking: ["clients", "digital", "fournisseurs"],
+      offering: ["marketing", "partenaires", "hebergement"],
+      answers,
+      checkedIn: live,
+      checkInAt: live ? demoClock(s0.participants.filter((x) => x.eventId === eventId)) : undefined,
+      share: { email: true, phone: false, linkedin: true },
+      likes: [],
+      passes: [],
+      isDemoUser: true,
+      profileDone: true,
+      questionnaireDone: true,
+    };
+    setState((s) => {
+      // Dans un plan figé, la personne de démo prend la place libre de sa zone (table la moins remplie).
+      const events = s.events.map((e) => {
+        if (e.id !== eventId || !e.plan) return e;
+        const present = new Set(s.participants.filter((x) => x.eventId === eventId && x.checkedIn).map((x) => x.id));
+        const plan = e.plan.map((round) => {
+          const cleaned = round.map((t) => ({ ...t, members: t.members.filter((m) => m !== id) }));
+          const zone = cleaned.filter((t) => t.zone === themeId);
+          if (!zone.length) return cleaned;
+          // Priorité aux tables qui ont encore une chaise libre, puis à celles qui ont le moins de présents.
+          const free = zone.filter((t) => t.members.length < e.tableSize);
+          const pool = free.length ? free : zone;
+          const target = [...pool].sort((a, b) => a.members.filter((m) => present.has(m)).length - b.members.filter((m) => present.has(m)).length)[0];
+          return cleaned.map((t) => (t.table === target.table ? { ...t, members: [...t.members, id] } : t));
+        });
+        return { ...e, plan };
+      });
+      return { ...s, events, participants: [...s.participants.filter((x) => x.id !== id), p], me: { ...s.me, [eventId]: id } };
+    });
+    return p;
   }, []);
 
   const api = useMemo<Omit<Ctx, keyof State | "ready" | "tabId">>(
@@ -255,8 +326,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         })),
       joinEvent: (eventId, email) => {
         const id = `${eventId}-me-${Date.now().toString(36)}`;
-        const ev = stateRef.current.events.find((e) => e.id === eventId);
-        const p: Participant = {
+        const s0 = stateRef.current;
+        const ev = s0.events.find((e) => e.id === eventId);
+        // Compte Konekt déjà existant : la fiche est reprise, il ne reste que le questionnaire du thème.
+        const prev = accountRecords(s0).find((p) => p.profileDone);
+        const p: Participant = prev
+          ? {
+              ...prev,
+              id,
+              eventId,
+              themeId: ev ? themeForSector(prev.sector, ev.themeIds, s0.themes) : prev.themeId,
+              registeredAt: new Date().toISOString().slice(0, 10),
+              answers: {},
+              checkedIn: false,
+              checkInAt: undefined,
+              likes: [],
+              passes: [],
+              matchedAt: undefined,
+              questionnaireDone: false,
+            }
+          : {
           id,
           eventId,
           firstName: "",
@@ -282,61 +371,86 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({ ...s, participants: [...s.participants, p], me: { ...s.me, [eventId]: id } }));
         return p;
       },
-      enterAsDemo: (eventId) => {
-        const id = `${eventId}-me-demo`;
-        const s0 = stateRef.current;
-        const ev = s0.events.find((e) => e.id === eventId) ?? s0.events[0];
-        const themeId = ev.themeIds.includes("th-tourisme") ? "th-tourisme" : ev.themeIds[0];
-        const answers: Record<string, string[]> = {};
-        for (const q of ev.questions.filter((q) => !q.themeId || q.themeId === themeId)) answers[q.id] = [q.options[q.type === "single" ? Math.min(1, q.options.length - 1) : 0].id];
-        const live = ev.status === "live";
-        const p: Participant = {
-          id,
-          eventId,
-          firstName: "Alexia",
-          lastName: "Démo",
-          email: "alexia@konekt-demo.example",
-          phone: "+590 690 00 00 00",
-          linkedin: "linkedin.com/in/alexia-demo",
-          role: "Gérante",
-          company: "Alizés Événements (démo)",
-          sector: "tourisme",
-          size: "2-9",
-          themeId,
-          registeredAt: new Date(new Date(ev.date).getTime() - 5 * 864e5).toISOString().slice(0, 10),
-          seeking: ["clients", "digital", "fournisseurs"],
-          offering: ["marketing", "partenaires", "hebergement"],
-          answers,
-          checkedIn: live,
-          checkInAt: live ? demoClock(s0.participants.filter((x) => x.eventId === eventId)) : undefined,
-          share: { email: true, phone: false, linkedin: true },
-          likes: [],
-          passes: [],
-          isDemoUser: true,
-          profileDone: true,
-          questionnaireDone: true,
-        };
+      enterAsDemoAccount: () => {
+        // Les 3 inscriptions d'Alexia : l'événement en cours, l'atelier IA de janvier et la matinale passée.
+        for (const evId of ["evt-rencontres", "evt-ia", "evt-matinale"]) if (stateRef.current.events.some((e) => e.id === evId)) demoEnter(evId);
         setState((s) => {
-          // Dans un plan figé, la personne de démo prend la place libre de sa zone (table la moins remplie).
-          const events = s.events.map((e) => {
-            if (e.id !== eventId || !e.plan) return e;
-            const present = new Set(s.participants.filter((x) => x.eventId === eventId && x.checkedIn).map((x) => x.id));
-            const plan = e.plan.map((round) => {
-              const cleaned = round.map((t) => ({ ...t, members: t.members.filter((m) => m !== id) }));
-              const zone = cleaned.filter((t) => t.zone === themeId);
-              if (!zone.length) return cleaned;
-              // Priorité aux tables qui ont encore une chaise libre, puis à celles qui ont le moins de présents.
-              const free = zone.filter((t) => t.members.length < e.tableSize);
-              const pool = free.length ? free : zone;
-              const target = [...pool].sort((a, b) => a.members.filter((m) => present.has(m)).length - b.members.filter((m) => present.has(m)).length)[0];
-              return cleaned.map((t) => (t.table === target.table ? { ...t, members: [...t.members, id] } : t));
-            });
-            return { ...e, plan };
-          });
-          return { ...s, events, participants: [...s.participants.filter((x) => x.id !== id), p], me: { ...s.me, [eventId]: id } };
+          const past = s.events.find((e) => e.id === "evt-matinale");
+          const meId = s.me["evt-matinale"];
+          if (!past || !meId) return s;
+          const me = s.participants.find((p) => p.id === meId)!;
+          const others = s.participants.filter((p) => p.eventId === past.id && p.id !== meId);
+          const top = others
+            .map((o) => compatibility(me, o, past))
+            .sort((a, b) => b.score - a.score)
+            .map((m) => m.id);
+          const matched = top.slice(0, 5);
+          const times = ["08:52", "09:06", "09:14", "09:31", "09:47"];
+          const matchedAt = Object.fromEntries(matched.map((id, i) => [id, times[i]]));
+          const scanned = top[7];
+          return {
+            ...s,
+            participants: s.participants.map((p) => {
+              if (p.id === meId) return { ...p, likes: top.slice(0, 7), checkedIn: true, checkInAt: "08:21", matchedAt };
+              const i = matched.indexOf(p.id);
+              if (i >= 0) return { ...p, likes: [...new Set([...p.likes, meId])], matchedAt: { ...p.matchedAt, [meId]: times[i] } };
+              return p;
+            }),
+            exchanges: scanned && !s.exchanges.some((x) => x.a === meId && x.b === scanned) ? [...s.exchanges, { a: meId, b: scanned, eventId: past.id, at: "10:05" }] : s.exchanges,
+            notes: { ...s.notes },
+          };
         });
-        return p;
       },
+      announce: (eventId, text) => {
+        const s0 = stateRef.current;
+        const at = demoClock(s0.participants.filter((p) => p.eventId === eventId));
+        const a: Announcement = { id: `an-${Date.now().toString(36)}`, eventId, text: text.trim(), at, date: new Date().toISOString().slice(0, 10) };
+        setState((s) => ({ ...s, announcements: [...s.announcements, a] }));
+      },
+      exchangeWith: (otherId) => {
+        const s0 = stateRef.current;
+        const other = s0.participants.find((p) => p.id === otherId);
+        if (!other) return "unknown";
+        const mine = accountRecords(s0);
+        if (mine.some((p) => p.id === otherId || (p.email && p.email === other.email))) return "self";
+        const meId = s0.me[other.eventId] ?? mine[0]?.id;
+        if (!meId) return "unknown";
+        const known =
+          s0.exchanges.some((x) => (x.a === meId && x.b === otherId) || (x.b === meId && x.a === otherId)) ||
+          (mine.some((m) => m.likes.includes(otherId)) && other.likes.includes(meId));
+        if (known) return "known";
+        const at = demoClock(s0.participants.filter((p) => p.eventId === other.eventId));
+        setState((s) => ({ ...s, exchanges: [...s.exchanges, { a: meId, b: otherId, eventId: other.eventId, at }] }));
+        return "new";
+      },
+      setNote: (key, text) => setState((s) => ({ ...s, notes: { ...s.notes, [key]: text } })),
+      updateAccount: (patch) =>
+        setState((s) => {
+          const ids = new Set(Object.values(s.me));
+          return {
+            ...s,
+            participants: s.participants.map((p) =>
+              ids.has(p.id)
+                ? { ...p, ...(patch.share ? { share: patch.share } : {}), ...(patch.photo !== undefined ? { photo: patch.photo ?? undefined } : {}) }
+                : p
+            ),
+          };
+        }),
+      deleteAccount: () =>
+        setState((s) => {
+          // RGPD : on efface toutes les inscriptions du compte, ses échanges et ses notes.
+          const ids = new Set(Object.values(s.me));
+          const events = s.events.map((e) => (e.plan ? { ...e, plan: e.plan.map((r) => r.map((t) => ({ ...t, members: t.members.filter((m) => !ids.has(m)) }))) } : e));
+          return {
+            ...s,
+            events,
+            participants: s.participants.filter((p) => !ids.has(p.id)).map((p) => ({ ...p, likes: p.likes.filter((x) => !ids.has(x)) })),
+            exchanges: s.exchanges.filter((x) => !ids.has(x.a) && !ids.has(x.b)),
+            notes: {},
+            me: {},
+          };
+        }),
+      enterAsDemo: (eventId) => demoEnter(eventId),
       like: (eventId, otherId) => {
         // Décision calculée sur l'état courant, puis appliquée : la valeur de retour est fiable.
         const s0 = stateRef.current;
@@ -404,7 +518,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       startScenario: () => setState((s) => ({ ...s, scenario: { running: true, owner: tabId, tick: 0 } })),
       stopScenario: () => setState((s) => ({ ...s, scenario: { ...s.scenario, running: false } })),
     }),
-    [patchParticipant, patchEvent, tabId]
+    [patchParticipant, patchEvent, tabId, demoEnter]
   );
 
   /*
