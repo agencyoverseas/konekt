@@ -3,6 +3,14 @@
 Matchmaking B2B pour événements (rencontres d'affaires, speed meetings). Produit NexusAI, en marque blanche.
 Prototype de démonstration pour la CCI de Saint-Martin : tous les écrans sont présents, les données sont fictives.
 
+## Landing page
+
+La page d'accueil (`/`) présente Konekt à la CCI et donne aux participants le QR code / lien d'installation de l'app. Code : `src/components/landing/landing.tsx`.
+
+Copie statique, ouvrable sans rien installer : [`landing-static/index.html`](landing-static/index.html) (FR) et [`landing-static/en.html`](landing-static/en.html) (EN). Télécharge le dossier et ouvre `index.html` dans un navigateur.
+
+<p><img src="docs/landing/landing-fr-page-desktop.jpg" width="640" alt="Landing Konekt, ordinateur"> <img src="docs/landing/landing-fr-mobile.jpg" width="220" alt="Landing Konekt, mobile"></p>
+
 ## Lancer en local
 
 ```bash
